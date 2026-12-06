@@ -91,7 +91,8 @@ taskfactory/          pipeline (analyzer, agents/prompts, gates, validator, muta
   adapters/           LanguageAdapter ABC + Python, Node.js, Go, Rust, Java, universal fallback
   assets/grade.py     reward rule, identical code locally and inside the Harbor verifier
 configs/click.yaml    repo adapter config (swap to target another repository)
-dashboard/app.py      Streamlit live dashboard
+dashboard/            product dashboard: Home, Tutorial, New project (input form), Live run,
+                      Results, Replay, Task packages (download)
 tasks/                5 Harbor 0.25 task packages (the deliverable)
 evidence/             REPORT.md, metrics.json, per-task audit.json, run event logs, cheat patches,
                       Harbor results

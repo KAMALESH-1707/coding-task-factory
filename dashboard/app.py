@@ -91,22 +91,40 @@ def stage_status(evs: list[dict], stage: str) -> str:
     return {"ok": "ok", "warn": "warn", "stop": "stop", "fail": "fail"}.get(last, "run")
 
 
-# ---------------------------------------------------------------- sidebar
+# ---------------------------------------------------------------- navigation
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import importlib  # noqa: E402
+
+import product  # noqa: E402
+
+product = importlib.reload(product)      # pick up edits without restarting
+
+PAGES = ["🏠 Home", "🎓 Tutorial", "➕ New project", "📡 Live run", "📊 Results",
+         "▶ Replay", "📦 Task packages"]
+st.session_state.setdefault("nav", "🏠 Home")
+if "_goto" in st.session_state:               # navigation requested by a page action
+    st.session_state["nav"] = st.session_state.pop("_goto")
 st.sidebar.markdown("## 🏭 Coding Task Factory")
-available = runs()
-run_id = st.sidebar.selectbox("Pipeline run", available, index=0) if available else None
-mode = st.sidebar.radio("View", ["Results", "▶ Replay animation", "Live tail"], index=0)
-speed = st.sidebar.slider("Replay speed (events/s)", 2, 60, 12)
+page = st.sidebar.radio("Menu", PAGES, key="nav")
 st.sidebar.divider()
-if st.sidebar.button("▶ Run pipeline now (replay provider)", use_container_width=True):
-    rid = time.strftime("live-%H%M%S")
-    subprocess.Popen([sys.executable, "-m", "taskfactory", "run", "--provider", "replay",
-                      "--run-id", rid], cwd=ROOT, stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL)
-    st.sidebar.success(f"started {rid}: choose it above and use 'Live tail'")
-st.sidebar.caption("Replay provider re-executes the whole pipeline (real git, real tests, "
-                   "real mutation and cheat runs) using recorded model answers; no API key needed. "
-                   "Use `--provider litellm` from the CLI for fresh model calls.")
+
+if page in ("🏠 Home", "🎓 Tutorial", "➕ New project", "📦 Task packages"):
+    {"🏠 Home": lambda: product.home(kpi), "🎓 Tutorial": product.tutorial,
+     "➕ New project": product.new_project, "📦 Task packages": product.packages}[page]()
+    st.sidebar.caption("Offline demo needs no API key. Live mode uses your keys through "
+                       "LiteLLM (Gemini, Groq, OpenAI, Anthropic...).")
+    st.stop()
+
+available = runs()
+pick = st.session_state.get("run_pick")
+if pick and pick not in available:
+    available.insert(0, pick)
+default = available.index(pick) if pick in available else 0
+run_id = st.sidebar.selectbox("Pipeline run", available, index=default) if available else None
+mode = {"📊 Results": "Results", "▶ Replay": "▶ Replay animation"}.get(page, "Live tail")
+speed = st.sidebar.slider("Replay speed (events/s)", 2, 60, 12) if mode.startswith("▶") else 12
+st.sidebar.caption("Start a new run from ➕ New project. Dashboard runs never overwrite the "
+                   "submitted tasks/.")
 
 metrics = load_json(EV / "metrics.json", {})
 harbor_id = (EV / "harbor" / "LATEST").read_text().strip() if (EV / "harbor" / "LATEST").exists() else None
@@ -126,7 +144,15 @@ if not run_id:
     st.info("No runs yet. Run `python -m taskfactory run --provider replay`.")
     st.stop()
 
-events_all = last_pass(read_events(EV / "runs" / run_id / "events.jsonl"))
+ev_file = EV / "runs" / run_id / "events.jsonl"
+if not ev_file.exists():
+    st.info(f"Run **{run_id}** is starting (cloning and checking the repository)...")
+    log = ROOT / "work" / f"{run_id}.log"
+    if log.exists():
+        st.code(log.read_text()[-3000:] or "...")
+    time.sleep(2)
+    st.rerun()
+events_all = last_pass(read_events(ev_file))
 
 
 def render(events: list[dict], live: bool = False):
@@ -280,5 +306,15 @@ elif mode == "▶ Replay animation":
 else:
     @st.fragment(run_every=1.5)
     def tail():
-        render(last_pass(read_events(EV / "runs" / run_id / "events.jsonl")), live=True)
+        evs = last_pass(read_events(EV / "runs" / run_id / "events.jsonl"))
+        done = any(e["stage"] == "done" for e in evs)
+        accepted = sum(1 for e in evs if e["stage"] == "accepted")
+        target = 5
+        st.progress(1.0 if done else min(0.99, (accepted + 0.3) / target),
+                    text="✅ finished" if done else f"running · {accepted} task(s) accepted so far")
+        render(evs, live=True)
+        log = ROOT / "work" / f"{run_id}.log"
+        if log.exists():
+            with st.expander("Process log"):
+                st.code(log.read_text()[-4000:])
     tail()

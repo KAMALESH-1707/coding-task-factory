@@ -22,9 +22,11 @@ def cmd_run(a):
     from .pipeline import Factory
     cfg = RepoConfig.load(a.config)
     f = Factory(cfg, ROOT, provider=a.provider, refresh=a.refresh, run_id=a.run_id)
+    sandboxed = bool(f.P.sandbox)
     latest = ROOT / "evidence" / "runs" / "LATEST"
     latest.parent.mkdir(parents=True, exist_ok=True)
-    latest.write_text(f.run_id)
+    if not sandboxed:                       # dashboard runs never replace the submission
+        latest.write_text(f.run_id)
     s = f.run(only=a.only)
     print(json.dumps({k: s[k] for k in ("run_id", "accepted", "rejected", "pending", "seconds")},
                      indent=1))
@@ -33,8 +35,9 @@ def cmd_run(a):
         if pend:
             print(f"\n{len(pend)} prompt(s) awaiting a model answer in cache/pending/", file=sys.stderr)
             return 3
-    from .report import build_report
-    build_report(ROOT, f.run_id)
+    if not sandboxed:
+        from .report import build_report
+        build_report(ROOT, f.run_id)
     return 0
 
 

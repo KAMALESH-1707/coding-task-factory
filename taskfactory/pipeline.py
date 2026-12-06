@@ -162,7 +162,7 @@ class Factory:
             self.emit(slug, "rejected", "fail", res.reason)
         A["status"], A["reason"] = res.status, res.reason
         A["timings"]["total_s"] = round(time.time() - t0, 1)
-        out = self.P.evidence / "tasks" / slug
+        out = self.P.task_evidence / slug
         out.mkdir(parents=True, exist_ok=True)
         (out / "audit.json").write_text(json.dumps(A, indent=1, default=str))
         return res
@@ -454,7 +454,7 @@ class Factory:
 
     def cheat_loop(self, slug, instruction, context, patch, test_rel, test_code, V, example):
         rounds, blocked, succeeded, hardened, log = self.cfg.f("max_cheat_rounds"), [], 0, 0, []
-        store = self.P.evidence / "tasks" / slug / "cheats"
+        store = self.P.task_evidence / slug / "cheats"
         store.mkdir(parents=True, exist_ok=True)
         for rnd in range(1, rounds + 1):
             reply = self.ask("cheater", prompts.cheat(instruction, test_code, context, rnd,

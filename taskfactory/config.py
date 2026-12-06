@@ -51,15 +51,29 @@ class Paths:
 
     @property
     def work(self) -> Path:          # clones, worktrees (gitignored)
-        return self.root / "work"
+        import os
+        d = os.environ.get("TF_WORK_DIR")    # per-project workspace (dashboard runs)
+        return Path(d).resolve() if d else self.root / "work"
 
     @property
     def repo(self) -> Path:          # pristine clone
         return self.work / "repo"
 
     @property
+    def sandbox(self) -> Path | None:
+        """Dashboard-launched runs write packages/audits here instead of the
+        submitted tasks/ and evidence/tasks/ (TF_SANDBOX_DIR)."""
+        import os
+        d = os.environ.get("TF_SANDBOX_DIR")
+        return Path(d).resolve() if d else None
+
+    @property
     def tasks(self) -> Path:         # final Harbor task packages
-        return self.root / "tasks"
+        return (self.sandbox or self.root) / "tasks"
+
+    @property
+    def task_evidence(self) -> Path:  # per-task audit.json + cheat patches
+        return (self.sandbox / "audits") if self.sandbox else self.root / "evidence" / "tasks"
 
     @property
     def evidence(self) -> Path:      # run logs, metrics, reports
