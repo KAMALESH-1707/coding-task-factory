@@ -1,0 +1,150 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..61f8c42 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -56,6 +56,7 @@ from .termui import unstyle as unstyle
+ from .types import BOOL as BOOL
+ from .types import Choice as Choice
+ from .types import DateTime as DateTime
++from .types import Duration as Duration
+ from .types import File as File
+ from .types import FLOAT as FLOAT
+ from .types import FloatRange as FloatRange
+diff --git a/src/click/types.py b/src/click/types.py
+index b6e98a9..897121e 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -4,11 +4,13 @@ import abc
+ import collections.abc as cabc
+ import enum
+ import os
++import re
+ import stat
+ import sys
+ import typing as t
+ import uuid
+ from datetime import datetime
++from datetime import timedelta
+ from gettext import gettext as _
+ from gettext import ngettext
+ 
+@@ -590,6 +592,119 @@ class DateTime(ParamType[datetime]):
+         return "DateTime"
+ 
+ 
++_DURATION_NUMBER = r"\d+(?:\.\d+)?"
++_DURATION_PLAIN_RE = re.compile(_DURATION_NUMBER)
++# Units in the only allowed (descending) order. Each group is optional, so a
++# unit can appear at most once and never out of order.
++_DURATION_UNITS: tuple[tuple[str, float], ...] = (
++    ("w", 7 * 24 * 3600.0),
++    ("d", 24 * 3600.0),
++    ("h", 3600.0),
++    ("m", 60.0),
++    ("s", 1.0),
++    ("ms", 0.001),
++)
++_DURATION_RE = re.compile(
++    "".join(
++        rf"(?:(?P<{unit}>{_DURATION_NUMBER}){unit}{'(?!s)' if unit == 'm' else ''})?"
++        for unit, _ in _DURATION_UNITS
++    ),
++    re.IGNORECASE,
++)
++
++
++class Duration(ParamType[timedelta]):
++    """Converts a human readable time span into a :class:`datetime.timedelta`.
++
++    Accepts a plain number of seconds (``"90"``, ``"2.5"``) or a combination
++    of ``<number><unit>`` components in descending order, using the units
++    ``w``, ``d``, ``h``, ``m``, ``s`` and ``ms`` (``"1h30m"``, ``"1.5d"``,
++    ``"250ms"``). Units are case-insensitive. Negative durations are
++    rejected.
++
++    :param min: Inclusive minimum as a :class:`~datetime.timedelta`.
++    :param max: Inclusive maximum as a :class:`~datetime.timedelta`.
++
++    .. versionadded:: 8.6
++    """
++
++    name = "duration"
++
++    def __init__(
++        self, min: timedelta | None = None, max: timedelta | None = None
++    ) -> None:
++        self.min = min
++        self.max = max
++
++    def _parse(self, value: t.Any) -> timedelta | None:
++        if isinstance(value, timedelta):
++            return value
++
++        if isinstance(value, (int, float)) and not isinstance(value, bool):
++            seconds = float(value)
++        elif isinstance(value, str):
++            text = value.strip()
++
++            if not text:
++                return None
++
++            if _DURATION_PLAIN_RE.fullmatch(text):
++                seconds = float(text)
++            else:
++                match = _DURATION_RE.fullmatch(text)
++
++                if match is None or not any(match.groupdict().values()):
++                    return None
++
++                seconds = sum(
++                    float(match.group(unit)) * factor
++                    for unit, factor in _DURATION_UNITS
++                    if match.group(unit) is not None
++                )
++        else:
++            return None
++
++        try:
++            return timedelta(seconds=seconds)
++        except (OverflowError, ValueError):
++            return None
++
++    def convert(
++        self, value: t.Any, param: Parameter | None, ctx: Context | None
++    ) -> timedelta:
++        result = self._parse(value)
++
++        if result is None or result < timedelta(0):
++            self.fail(
++                _("{value!r} is not a valid duration.").format(value=value),
++                param,
++                ctx,
++            )
++
++        if self.min is not None and result < self.min:
++            self.fail(
++                _("{value!r} is shorter than the minimum duration {min}.").format(
++                    value=value, min=self.min
++                ),
++                param,
++                ctx,
++            )
++
++        if self.max is not None and result > self.max:
++            self.fail(
++                _("{value!r} is longer than the maximum duration {max}.").format(
++                    value=value, max=self.max
++                ),
++                param,
++                ctx,
++            )
++
++        return result
++
++    def __repr__(self) -> str:
++        return "DURATION"
++
++
+ class _NumberParamTypeBase(
+     ParamType[_ValueT_co], t.Generic[_ValueT_contra, _ValueT_co]
+ ):

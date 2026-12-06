@@ -1,0 +1,19 @@
+[
+ "tests/test_tf_option_conflicts.py::test_r1_attribute_defaults_and_normalisation",
+ "tests/test_tf_option_conflicts.py::test_r2_declaring_option_from_environment_counts",
+ "tests/test_tf_option_conflicts.py::test_r2_default_map_does_not_count",
+ "tests/test_tf_option_conflicts.py::test_r2_default_values_do_not_count",
+ "tests/test_tf_option_conflicts.py::test_r2_environment_counts_as_provided",
+ "tests/test_tf_option_conflicts.py::test_r2_prompted_value_does_not_count",
+ "tests/test_tf_option_conflicts.py::test_r2_single_option_is_fine",
+ "tests/test_tf_option_conflicts.py::test_r3_conflict_with_argument",
+ "tests/test_tf_option_conflicts.py::test_r3_hint_lists_all_flags",
+ "tests/test_tf_option_conflicts.py::test_r3_non_flag_option_and_secondary_flag",
+ "tests/test_tf_option_conflicts.py::test_r3_raises_usage_error_from_make_context",
+ "tests/test_tf_option_conflicts.py::test_r3_usage_error_message_and_no_callback",
+ "tests/test_tf_option_conflicts.py::test_r4_check_runs_after_all_parameters_processed",
+ "tests/test_tf_option_conflicts.py::test_r4_first_conflict_in_declaration_and_list_order",
+ "tests/test_tf_option_conflicts.py::test_r4_mutual_declaration_reports_once_earlier_first",
+ "tests/test_tf_option_conflicts.py::test_r5_unknown_name_raises_type_error_even_without_args",
+ "tests/test_tf_option_conflicts.py::test_r6_resilient_parsing_skips_check"
+]

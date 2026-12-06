@@ -1,0 +1,22 @@
+[
+ "tests/test_tf_command_aliases.py::test_r1_add_command_records_aliases",
+ "tests/test_tf_command_aliases.py::test_r1_each_group_has_own_alias_dict",
+ "tests/test_tf_command_aliases.py::test_r2_decorators_forward_aliases",
+ "tests/test_tf_command_aliases.py::test_r3_get_command_resolves_aliases_list_commands_unchanged",
+ "tests/test_tf_command_aliases.py::test_r4_alias_runs_command_under_canonical_name[l]",
+ "tests/test_tf_command_aliases.py::test_r4_alias_runs_command_under_canonical_name[list]",
+ "tests/test_tf_command_aliases.py::test_r4_alias_runs_command_under_canonical_name[ls]",
+ "tests/test_tf_command_aliases.py::test_r4_nested_group_alias",
+ "tests/test_tf_command_aliases.py::test_r4_unknown_name_still_errors",
+ "tests/test_tf_command_aliases.py::test_r4_usage_line_uses_canonical_name",
+ "tests/test_tf_command_aliases.py::test_r5_alias_order_is_registration_order",
+ "tests/test_tf_command_aliases.py::test_r5_help_lists_aliases_in_registration_order",
+ "tests/test_tf_command_aliases.py::test_r5_help_uses_registration_name_with_aliases",
+ "tests/test_tf_command_aliases.py::test_r6_alias_collisions_rejected_atomically[kwargs0-list]",
+ "tests/test_tf_command_aliases.py::test_r6_alias_collisions_rejected_atomically[kwargs1-ls]",
+ "tests/test_tf_command_aliases.py::test_r6_alias_collisions_rejected_atomically[kwargs2-other]",
+ "tests/test_tf_command_aliases.py::test_r6_alias_collisions_rejected_atomically[kwargs3-x]",
+ "tests/test_tf_command_aliases.py::test_r6_alias_collisions_rejected_atomically[kwargs4-ls]",
+ "tests/test_tf_command_aliases.py::test_r6_decorator_collision",
+ "tests/test_tf_command_aliases.py::test_r7_name_equal_to_existing_alias_rejected"
+]

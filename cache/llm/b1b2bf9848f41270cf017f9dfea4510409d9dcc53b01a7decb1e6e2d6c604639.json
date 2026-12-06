@@ -1,0 +1,9 @@
+{
+ "role": "specwriter",
+ "model": "claude-opus-5-5",
+ "system": "You write the first draft of a feature ticket the way a product owner would:\nshort, realistic, and focused on the user need. Do not write code.",
+ "prompt": "Write a draft ticket (markdown, under 200 words) for this feature:\n\n{\n \"title\": \"Support aliases for subcommands in groups\",\n \"summary\": \"Allow a group's subcommands to be invoked by short aliases such as 'ls' for 'list'. Aliases resolve to the canonical command, appear in help, and collisions are rejected at registration.\",\n \"behaviour_rules\": [\n  \"add_command, Group.command and Group.group accept aliases\",\n  \"alias invokes the canonical command\",\n  \"invoked_subcommand reports the canonical name\",\n  \"help lists aliases next to the command\",\n  \"alias collisions raise ValueError\"\n ],\n \"primary_module\": \"src/click/core.py\"\n}\n\nReturn it in a ```markdown block.",
+ "response": "```markdown\n# Command aliases for groups\n\nUsers of our tools want short forms like `tool ls` for `tool list` or `tool rm` for `tool remove`, like git and kubectl offer.\n\nLet group subcommands have aliases, e.g. `@cli.command(aliases=[\"ls\"])`. Running an alias should run the real command, and `--help` should show the aliases so people can discover them. Registering an alias that clashes with something that already exists should fail early instead of silently overriding.\n```\n",
+ "usage": {},
+ "recorded_at": "2026-12-03T22:40:31+0530"
+}

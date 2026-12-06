@@ -1,0 +1,9 @@
+{
+ "role": "specwriter",
+ "model": "claude-opus-5-5",
+ "system": "You write the first draft of a feature ticket the way a product owner would:\nshort, realistic, and focused on the user need. Do not write code.",
+ "prompt": "Write a draft ticket (markdown, under 200 words) for this feature:\n\n{\n \"title\": \"Add a Duration parameter type that parses human time spans\",\n \"summary\": \"CLI users constantly pass timeouts and intervals. Add click.Duration, a parameter type that converts strings like '90', '1h30m' or '1.5d' into datetime.timedelta, with optional inclusive min/max bounds.\",\n \"behaviour_rules\": [\n  \"plain non-negative number means seconds\",\n  \"unit components w, d, h, m, s, ms combine, largest first, each at most once\",\n  \"decimal amounts allowed, negatives rejected\",\n  \"optional inclusive min and max bounds as timedelta\",\n  \"invalid text gives a usage error\",\n  \"timedelta values pass through unchanged\"\n ],\n \"primary_module\": \"src/click/types.py\"\n}\n\nReturn it in a ```markdown block.",
+ "response": "```markdown\n# Add a Duration parameter type\n\nLots of our commands take timeouts, retry intervals and TTLs. Right now every command takes a plain number of seconds, which is error-prone (is `3600` an hour?) and every project ends up writing its own parser.\n\nPlease add a `click.Duration` type so users can write things like `--timeout 90`, `--timeout 1h30m` or `--ttl 2d`. The command should receive a proper `timedelta`.\n\nIt should be possible to set a minimum and maximum, e.g. a retry delay of at least 1 second and at most 1 hour. Invalid input like `abc` or `5 parsecs` should show a nice error, and negative durations don't make sense.\n\nShould work with the usual units (seconds, minutes, hours, days, weeks, etc).\n```\n",
+ "usage": {},
+ "recorded_at": "2026-12-03T22:40:31+0530"
+}

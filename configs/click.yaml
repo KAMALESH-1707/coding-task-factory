@@ -1,0 +1,35 @@
+# Repository adapter config. The pipeline is repo-agnostic: point it at a
+# different config to run the same factory on another repository.
+name: click
+repo_url: https://github.com/pallets/click.git
+base_ref: "8.5.1"                                        # release tag
+base_commit: cf19179e8e2fd54c601378cec9e0d21bb12b6fb1     # full 40-char hash
+upstream_branch: main                                    # checked for "feature already exists"
+license: BSD-3-Clause
+language: python
+adapter: python_pytest
+
+source_dirs: [src/click]
+test_dir: tests
+docs_hint: "Click is a Python toolkit for building command-line interfaces."
+
+python:
+  pythonpath: src                 # local runner imports the package from here
+  pytest_version: "9.2.0"
+
+docker:
+  base_image: "python:3.13-slim"
+  workdir: /app
+  install: 'pip install --no-cache-dir -e . "pytest==9.2.0"'
+
+factory:
+  tasks: 5                        # accepted tasks to produce
+  candidates: 8                   # proposals generated before variation filtering
+  max_plan_revisions: 3
+  max_solve_repairs: 3
+  max_test_repairs: 2
+  max_cheat_rounds: 3
+  repeat_runs: 3                  # identical-outcome runs required (repeatability)
+  min_mutation_score: 0.6
+  max_mutants: 12
+  similarity_threshold: 0.55      # max text similarity between two accepted tasks

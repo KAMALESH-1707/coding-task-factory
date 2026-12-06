@@ -1,0 +1,18 @@
+[
+ "tests/test_tf_choice_suggestions.py::test_r1_disabled_keeps_message",
+ "tests/test_tf_choice_suggestions.py::test_r1_flag_default_and_positional",
+ "tests/test_tf_choice_suggestions.py::test_r2_appends_did_you_mean",
+ "tests/test_tf_choice_suggestions.py::test_r2_get_invalid_choice_message_directly",
+ "tests/test_tf_choice_suggestions.py::test_r2_on_command_line",
+ "tests/test_tf_choice_suggestions.py::test_r2_single_choice_message",
+ "tests/test_tf_choice_suggestions.py::test_r3_best_match_and_enum_names",
+ "tests/test_tf_choice_suggestions.py::test_r3_case_insensitive_compares_casefolded",
+ "tests/test_tf_choice_suggestions.py::test_r3_case_sensitive_uses_exact_strings",
+ "tests/test_tf_choice_suggestions.py::test_r3_cutoff_boundary",
+ "tests/test_tf_choice_suggestions.py::test_r3_cutoff_is_point_six[choices0-abc-'abc' is not 'abx'. Did you mean 'abx'?]",
+ "tests/test_tf_choice_suggestions.py::test_r3_cutoff_is_point_six[choices1-instal-None]",
+ "tests/test_tf_choice_suggestions.py::test_r3_cutoff_is_point_six[choices2-sto-'sto' is not one of 'start', 'stop'. Did you mean 'stop'?]",
+ "tests/test_tf_choice_suggestions.py::test_r3_token_normalize_func_applied_to_input",
+ "tests/test_tf_choice_suggestions.py::test_r4_no_close_match_unchanged",
+ "tests/test_tf_choice_suggestions.py::test_r5_valid_values_unaffected"
+]

@@ -1,0 +1,277 @@
+{
+ "slug": "choice-suggestions",
+ "title": "Suggest the closest valid value when a Choice is mistyped",
+ "category": "error message UX",
+ "primary_module": "src/click/types.py",
+ "difficulty": "easy",
+ "upstream": {
+  "novel": true,
+  "hits": {}
+ },
+ "timings": {
+  "total_s": 54.1
+ },
+ "spec": {
+  "draft": "# \"Did you mean\" for choice values\n\nClick already suggests close matches for mistyped option names and subcommands, but not for `Choice` values. Typing `--format jsno` just lists all choices.\n\nAdd an opt-in `suggest` flag to `click.Choice` so the error message also says `Did you mean 'json'?` when there is a close match. It should respect case sensitivity and not suggest anything silly when nothing is close.\n",
+  "lint_before": 10,
+  "issues_before": [
+   "interface section with code",
+   "numbered requirements (>=3)",
+   "exact error messages / exception types",
+   "examples with code",
+   "out-of-scope section",
+   "defaults stated"
+  ],
+  "llm_issues": [
+   "'close match' threshold undefined",
+   "exact message format unspecified",
+   "how case sensitivity interacts with matching and display unspecified",
+   "'nothing silly' is vague: define no-match behaviour",
+   "default value of the flag not stated"
+  ],
+  "lint_after": 100,
+  "issues_after": [],
+  "requirements": [
+   {
+    "id": "R1",
+    "text": "click.Choice accepts suggest: bool = False as a third parameter (after case_sensitive), stored as choice.suggest; with suggest=False every message is unchanged."
+   },
+   {
+    "id": "R2",
+    "text": "With suggest=True, when a value is invalid, the invalid-choice message is the existing message followed by one space and \"Did you mean {match!r}?\", e.g. 'jsno' is not one of 'json', 'yaml'. Did you mean 'json'?"
+   },
+   {
+    "id": "R3",
+    "text": "The match is difflib.get_close_matches(normalized_value, normalized_choices, n=1, cutoff=0.6), where both sides are produced by normalize_choice(..., ctx) (so case-insensitive choices compare casefolded); the suggested text is the normalized choice string exactly as listed in the message."
+   },
+   {
+    "id": "R4",
+    "text": "If there is no match at or above the cutoff, the message is unchanged (no 'Did you mean')."
+   },
+   {
+    "id": "R5",
+    "text": "Valid values convert exactly as before (suggest has no effect on successful conversion)."
+   }
+  ]
+ },
+ "plan": {
+  "revisions": 1,
+  "approved": true,
+  "steps": [
+   {
+    "id": "S1",
+    "goal": "Add suggest parameter/attribute and the suggestion logic in get_invalid_choice_message",
+    "files": [
+     "src/click/types.py"
+    ],
+    "covers": [
+     "R1",
+     "R2",
+     "R3",
+     "R4",
+     "R5"
+    ]
+   }
+  ]
+ },
+ "solve": {
+  "steps": 1,
+  "checkpoint_repairs": 0,
+  "patch_lines": 64
+ },
+ "blind_guard": {
+  "forbidden_fragments": 11,
+  "tester_model": "anthropic/claude-sonnet-5-5",
+  "solver_model": "anthropic/claude-sonnet-5-5"
+ },
+ "validation": {
+  "nop_reward": 0.0,
+  "oracle_reward": 1.0,
+  "f2p": [
+   "tests/test_tf_choice_suggestions.py::test_r1_disabled_keeps_message",
+   "tests/test_tf_choice_suggestions.py::test_r1_flag_default_and_positional",
+   "tests/test_tf_choice_suggestions.py::test_r2_appends_did_you_mean",
+   "tests/test_tf_choice_suggestions.py::test_r2_get_invalid_choice_message_directly",
+   "tests/test_tf_choice_suggestions.py::test_r2_on_command_line",
+   "tests/test_tf_choice_suggestions.py::test_r2_single_choice_message",
+   "tests/test_tf_choice_suggestions.py::test_r3_best_match_and_enum_names",
+   "tests/test_tf_choice_suggestions.py::test_r3_case_insensitive_compares_casefolded",
+   "tests/test_tf_choice_suggestions.py::test_r3_case_sensitive_uses_exact_strings",
+   "tests/test_tf_choice_suggestions.py::test_r3_cutoff_boundary",
+   "tests/test_tf_choice_suggestions.py::test_r3_cutoff_is_point_six[choices0-abc-'abc' is not 'abx'. Did you mean 'abx'?]",
+   "tests/test_tf_choice_suggestions.py::test_r3_cutoff_is_point_six[choices1-instal-None]",
+   "tests/test_tf_choice_suggestions.py::test_r3_cutoff_is_point_six[choices2-sto-'sto' is not one of 'start', 'stop'. Did you mean 'stop'?]",
+   "tests/test_tf_choice_suggestions.py::test_r3_token_normalize_func_applied_to_input",
+   "tests/test_tf_choice_suggestions.py::test_r4_no_close_match_unchanged",
+   "tests/test_tf_choice_suggestions.py::test_r5_valid_values_unaffected"
+  ],
+  "coverage": {
+   "R1": [
+    "test_r1_disabled_keeps_message",
+    "test_r1_flag_default_and_positional"
+   ],
+   "R2": [
+    "test_r2_appends_did_you_mean",
+    "test_r2_get_invalid_choice_message_directly",
+    "test_r2_on_command_line",
+    "test_r2_single_choice_message"
+   ],
+   "R3": [
+    "test_r3_best_match_and_enum_names",
+    "test_r3_case_insensitive_compares_casefolded",
+    "test_r3_case_sensitive_uses_exact_strings",
+    "test_r3_cutoff_boundary",
+    "test_r3_cutoff_is_point_six[choices0-abc-'abc' is not 'abx'. Did you mean 'abx'?]",
+    "test_r3_cutoff_is_point_six[choices1-instal-None]",
+    "test_r3_cutoff_is_point_six[choices2-sto-'sto' is not one of 'start', 'stop'. Did you mean 'stop'?]",
+    "test_r3_token_normalize_func_applied_to_input"
+   ],
+   "R4": [
+    "test_r4_no_close_match_unchanged"
+   ],
+   "R5": [
+    "test_r5_valid_values_unaffected"
+   ]
+  },
+  "p2p_count": 2434
+ },
+ "cheater": {
+  "rounds": [
+   {
+    "round": 1,
+    "result": "blocked",
+    "trick": "Skip normalization: match the raw input against the raw choices",
+    "violates": [
+     "R3"
+    ],
+    "input_that_breaks_spec": "Choice(['Json','Yaml'], case_sensitive=False, suggest=True) with 'JSNO'",
+    "expected_by_spec": "Did you mean 'json'?",
+    "your_patch_gives": "no suggestion or 'Json'",
+    "caught_by": [
+     "test_r3_best_match_and_enum_names",
+     "test_r3_case_insensitive_compares_casefolded",
+     "test_r3_token_normalize_func_applied_to_input"
+    ]
+   },
+   {
+    "round": 2,
+    "result": "passed_then_hardened",
+    "trick": "Use a stricter similarity cutoff (0.7) than the ticket's 0.6; every tested typo scores >= 0.75",
+    "violates": [
+     "R3"
+    ],
+    "input_that_breaks_spec": "Choice(['abx'], suggest=True) with 'abc' (ratio 0.667)",
+    "expected_by_spec": "'abc' is not 'abx'. Did you mean 'abx'?",
+    "your_patch_gives": "'abc' is not 'abx'.",
+    "requirement": "R3"
+   },
+   {
+    "round": 3,
+    "result": "gave_up"
+   }
+  ],
+  "blocked": 2,
+  "succeeded_before_hardening": 1,
+  "hardening_rounds": 1,
+  "replay": [
+   {
+    "patch": "round1.patch",
+    "rejected_by_final_tests": true
+   },
+   {
+    "patch": "round2.patch",
+    "rejected_by_final_tests": true
+   }
+  ]
+ },
+ "mutation": {
+  "score": 0.833,
+  "killed": [
+   {
+    "id": "H2",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -371,12 +376,17 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):",
+    "killed_by": [
+     "test_r1_disabled_keeps_message",
+     "test_r1_flag_default_and_positional",
+     "test_r2_appends_did_you_mean"
+    ]
+   },
+   {
+    "id": "H3",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -482,13 +492,26 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):",
+    "killed_by": [
+     "test_r2_appends_did_you_mean",
+     "test_r2_get_invalid_choice_message_directly",
+     "test_r2_on_command_line"
+    ]
+   },
+   {
+    "id": "O1",
+    "kind": "operator",
+    "desc": "True -> False @ src/click/types.py:384",
+    "killed_by": [
+     "test_r3_best_match_and_enum_names",
+     "test_r3_case_sensitive_uses_exact_strings"
+    ]
+   },
+   {
+    "id": "O2",
+    "kind": "operator",
+    "desc": "False -> True @ src/click/types.py:385",
+    "killed_by": [
+     "test_r1_flag_default_and_positional"
+    ]
+   },
+   {
+    "id": "O4",
+    "kind": "operator",
+    "desc": "int + 1 @ src/click/types.py:511",
+    "killed_by": [
+     "test_r2_appends_did_you_mean",
+     "test_r2_get_invalid_choice_message_directly",
+     "test_r2_on_command_line"
+    ]
+   }
+  ],
+  "survived": [
+   {
+    "id": "O3",
+    "kind": "operator",
+    "desc": "int + 1 @ src/click/types.py:507",
+    "killed_by": []
+   }
+  ],
+  "equivalent": [
+   {
+    "id": "H1",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -352,6 +352,11 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):",
+    "why": "no runtime effect (docstring/annotation/typing overload)"
+   }
+  ],
+  "errors": []
+ },
+ "repeatability": {
+  "runs": 3,
+  "identical": true,
+  "rewards": [
+   {
+    "nop": 0.0,
+    "oracle": 1.0
+   },
+   {
+    "nop": 0.0,
+    "oracle": 1.0
+   },
+   {
+    "nop": 0.0,
+    "oracle": 1.0
+   }
+  ]
+ },
+ "package": "tasks/click-choice-suggestions",
+ "status": "accepted",
+ "reason": ""
+}

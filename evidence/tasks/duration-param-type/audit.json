@@ -1,0 +1,448 @@
+{
+ "slug": "duration-param-type",
+ "title": "Add a Duration parameter type that parses human time spans",
+ "category": "new parameter type",
+ "primary_module": "src/click/types.py",
+ "difficulty": "medium",
+ "upstream": {
+  "novel": true,
+  "hits": {}
+ },
+ "timings": {
+  "total_s": 66.4
+ },
+ "spec": {
+  "draft": "# Add a Duration parameter type\n\nLots of our commands take timeouts, retry intervals and TTLs. Right now every command takes a plain number of seconds, which is error-prone (is `3600` an hour?) and every project ends up writing its own parser.\n\nPlease add a `click.Duration` type so users can write things like `--timeout 90`, `--timeout 1h30m` or `--ttl 2d`. The command should receive a proper `timedelta`.\n\nIt should be possible to set a minimum and maximum, e.g. a retry delay of at least 1 second and at most 1 hour. Invalid input like `abc` or `5 parsecs` should show a nice error, and negative durations don't make sense.\n\nShould work with the usual units (seconds, minutes, hours, days, weeks, etc).\n",
+  "lint_before": 0,
+  "issues_before": [
+   "interface section with code",
+   "numbered requirements (>=3)",
+   "exact error messages / exception types",
+   "examples with code",
+   "out-of-scope section",
+   "defaults stated",
+   "no vague wording",
+   "vague words: etc, nice, should work"
+  ],
+  "llm_issues": [
+   "'usual units ... etc' does not define the unit set",
+   "combination rules (order, repeats, decimals) unspecified",
+   "no exact error messages",
+   "bounds inclusive or exclusive?",
+   "behaviour for numeric/timedelta defaults unspecified",
+   "metavar/help display unspecified"
+  ],
+  "lint_after": 100,
+  "issues_after": [],
+  "requirements": [
+   {
+    "id": "R1",
+    "text": "click.Duration is a ParamType exported as click.Duration and click.types.Duration; converting a valid value returns a datetime.timedelta."
+   },
+   {
+    "id": "R2",
+    "text": "A string that is a plain non-negative number (integer or decimal, e.g. '90', '2.5') means that many seconds."
+   },
+   {
+    "id": "R3",
+    "text": "A string made of one or more <number><unit> components is the sum of the components. Units: w (weeks), d (days), h (hours), m (minutes), s (seconds), ms (milliseconds). Numbers may be decimals. Units are case-insensitive. Leading/trailing whitespace is ignored; whitespace inside the value is not allowed."
+   },
+   {
+    "id": "R4",
+    "text": "In the unit form each unit may appear at most once and units must appear in descending order w, d, h, m, s, ms; a bare number may not follow a unit component. Anything else is invalid."
+   },
+   {
+    "id": "R5",
+    "text": "Invalid input (empty or whitespace-only text, negative numbers, unknown units, a unit without a number, wrong order or repeated units, any other text) fails with the message \"{value!r} is not a valid duration.\" where value is the original input."
+   },
+   {
+    "id": "R6",
+    "text": "A datetime.timedelta value is returned unchanged; an int or float value (e.g. a default=30) is treated as that many seconds; negative numbers or negative timedeltas are invalid with the R5 message."
+   },
+   {
+    "id": "R7",
+    "text": "Optional inclusive bounds min and max (datetime.timedelta or None). A result below min fails with \"{value!r} is shorter than the minimum duration {min}.\" and above max with \"{value!r} is longer than the maximum duration {max}.\", where min/max are formatted with str() (e.g. 0:00:01)."
+   },
+   {
+    "id": "R8",
+    "text": "The type's name is 'duration', so help text shows the metavar DURATION, and repr(click.Duration()) is 'DURATION'."
+   }
+  ]
+ },
+ "plan": {
+  "revisions": 1,
+  "approved": true,
+  "steps": [
+   {
+    "id": "S1",
+    "goal": "Implement Duration in types.py: regex, unit table, convert, bounds, __repr__",
+    "files": [
+     "src/click/types.py"
+    ],
+    "covers": [
+     "R1",
+     "R2",
+     "R3",
+     "R4",
+     "R5",
+     "R6",
+     "R7",
+     "R8"
+    ]
+   },
+   {
+    "id": "S2",
+    "goal": "Export Duration from click/__init__.py",
+    "files": [
+     "src/click/__init__.py"
+    ],
+    "covers": [
+     "R1"
+    ]
+   }
+  ]
+ },
+ "solve": {
+  "steps": 2,
+  "checkpoint_repairs": 0,
+  "patch_lines": 150
+ },
+ "blind_guard": {
+  "forbidden_fragments": 45,
+  "tester_model": "anthropic/claude-sonnet-5-5",
+  "solver_model": "anthropic/claude-sonnet-5-5"
+ },
+ "validation": {
+  "nop_reward": 0.0,
+  "oracle_reward": 1.0,
+  "f2p": [
+   "tests/test_tf_duration_param_type.py::test_r1_exported_param_type_returns_timedelta",
+   "tests/test_tf_duration_param_type.py::test_r2_plain_number_means_seconds[  42 -42]",
+   "tests/test_tf_duration_param_type.py::test_r2_plain_number_means_seconds[0-0]",
+   "tests/test_tf_duration_param_type.py::test_r2_plain_number_means_seconds[0.25-0.25]",
+   "tests/test_tf_duration_param_type.py::test_r2_plain_number_means_seconds[2.5-2.5]",
+   "tests/test_tf_duration_param_type.py::test_r2_plain_number_means_seconds[3600-3600]",
+   "tests/test_tf_duration_param_type.py::test_r2_plain_number_means_seconds[90-90]",
+   "tests/test_tf_duration_param_type.py::test_r3_decimal_amounts_for_every_unit[0.25d-expected4]",
+   "tests/test_tf_duration_param_type.py::test_r3_decimal_amounts_for_every_unit[0.5w-expected1]",
+   "tests/test_tf_duration_param_type.py::test_r3_decimal_amounts_for_every_unit[1.5ms-expected0]",
+   "tests/test_tf_duration_param_type.py::test_r3_decimal_amounts_for_every_unit[1.5s-expected2]",
+   "tests/test_tf_duration_param_type.py::test_r3_decimal_amounts_for_every_unit[1.5w0.5d-expected5]",
+   "tests/test_tf_duration_param_type.py::test_r3_decimal_amounts_for_every_unit[2.5m-expected3]",
+   "tests/test_tf_duration_param_type.py::test_r3_decimal_amounts_for_every_unit[45S-expected6]",
+   "tests/test_tf_duration_param_type.py::test_r3_decimal_amounts_for_every_unit[5Ms-expected7]",
+   "tests/test_tf_duration_param_type.py::test_r3_outer_whitespace_ignored_inner_rejected",
+   "tests/test_tf_duration_param_type.py::test_r3_unit_components_are_summed[0.5d-expected10]",
+   "tests/test_tf_duration_param_type.py::test_r3_unit_components_are_summed[0s-expected13]",
+   "tests/test_tf_duration_param_type.py::test_r3_unit_components_are_summed[1.5h-expected1]",
+   "tests/test_tf_duration_param_type.py::test_r3_unit_components_are_summed[10m-expected7]",
+   "tests/test_tf_duration_param_type.py::test_r3_unit_components_are_summed[1h30m-expected0]",
+   "tests/test_tf_duration_param_type.py::test_r3_unit_components_are_summed[1m5s-expected9]",
+   "tests/test_tf_duration_param_type.py::test_r3_unit_components_are_summed[1s500ms-expected11]",
+   "tests/test_tf_duration_param_type.py::test_r3_unit_components_are_summed[1w1d1h1m1s1ms-expected12]",
+   "tests/test_tf_duration_param_type.py::test_r3_unit_components_are_summed[1w2d-expected2]",
+   "tests/test_tf_duration_param_type.py::test_r3_unit_components_are_summed[250ms-expected3]",
+   "tests/test_tf_duration_param_type.py::test_r3_unit_components_are_summed[2d-expected5]",
+   "tests/test_tf_duration_param_type.py::test_r3_unit_components_are_summed[3w-expected6]",
+   "tests/test_tf_duration_param_type.py::test_r3_unit_components_are_summed[45s-expected4]",
+   "tests/test_tf_duration_param_type.py::test_r3_unit_components_are_summed[5ms-expected8]",
+   "tests/test_tf_duration_param_type.py::test_r3_units_are_case_insensitive[1H30M-expected0]",
+   "tests/test_tf_duration_param_type.py::test_r3_units_are_case_insensitive[1W-expected3]",
+   "tests/test_tf_duration_param_type.py::test_r3_units_are_case_insensitive[2D-expected1]",
+   "tests/test_tf_duration_param_type.py::test_r3_units_are_case_insensitive[5MS-expected2]",
+   "tests/test_tf_duration_param_type.py::test_r4_order_repeats_and_trailing_number_rejected[1h1h]",
+   "tests/test_tf_duration_param_type.py::test_r4_order_repeats_and_trailing_number_rejected[1h30]",
+   "tests/test_tf_duration_param_type.py::test_r4_order_repeats_and_trailing_number_rejected[1m1h1s]",
+   "tests/test_tf_duration_param_type.py::test_r4_order_repeats_and_trailing_number_rejected[1ms1s]",
+   "tests/test_tf_duration_param_type.py::test_r4_order_repeats_and_trailing_number_rejected[1s1s]",
+   "tests/test_tf_duration_param_type.py::test_r4_order_repeats_and_trailing_number_rejected[2d1w]",
+   "tests/test_tf_duration_param_type.py::test_r4_order_repeats_and_trailing_number_rejected[30m1h]",
+   "tests/test_tf_duration_param_type.py::test_r4_order_repeats_and_trailing_number_rejected[5s1m]",
+   "tests/test_tf_duration_param_type.py::test_r5_invalid_text_message[   ]",
+   "tests/test_tf_duration_param_type.py::test_r5_invalid_text_message[-1h30m]",
+   "tests/test_tf_duration_param_type.py::test_r5_invalid_text_message[-5]",
+   "tests/test_tf_duration_param_type.py::test_r5_invalid_text_message[-5s]",
+   "tests/test_tf_duration_param_type.py::test_r5_invalid_text_message[1hr]",
+   "tests/test_tf_duration_param_type.py::test_r5_invalid_text_message[5 parsecs]",
+   "tests/test_tf_duration_param_type.py::test_r5_invalid_text_message[5sec]",
+   "tests/test_tf_duration_param_type.py::test_r5_invalid_text_message[5y]",
+   "tests/test_tf_duration_param_type.py::test_r5_invalid_text_message[]",
+   "tests/test_tf_duration_param_type.py::test_r5_invalid_text_message[abc]",
+   "tests/test_tf_duration_param_type.py::test_r5_invalid_text_message[h]",
+   "tests/test_tf_duration_param_type.py::test_r5_invalid_text_message[ms]",
+   "tests/test_tf_duration_param_type.py::test_r5_invalid_value_on_command_line",
+   "tests/test_tf_duration_param_type.py::test_r6_negative_numbers_and_timedeltas_invalid[-0.5]",
+   "tests/test_tf_duration_param_type.py::test_r6_negative_numbers_and_timedeltas_invalid[-3]",
+   "tests/test_tf_duration_param_type.py::test_r6_negative_numbers_and_timedeltas_invalid[value2]",
+   "tests/test_tf_duration_param_type.py::test_r6_numeric_default_converted",
+   "tests/test_tf_duration_param_type.py::test_r6_timedelta_unchanged_and_numbers_are_seconds",
+   "tests/test_tf_duration_param_type.py::test_r7_above_maximum_message",
+   "tests/test_tf_duration_param_type.py::test_r7_below_minimum_message",
+   "tests/test_tf_duration_param_type.py::test_r7_bounds_apply_to_timedelta_and_number_input",
+   "tests/test_tf_duration_param_type.py::test_r7_bounds_are_inclusive",
+   "tests/test_tf_duration_param_type.py::test_r7_bounds_on_command_line",
+   "tests/test_tf_duration_param_type.py::test_r8_name_metavar_and_repr"
+  ],
+  "coverage": {
+   "R1": [
+    "test_r1_exported_param_type_returns_timedelta"
+   ],
+   "R2": [
+    "test_r2_plain_number_means_seconds[  42 -42]",
+    "test_r2_plain_number_means_seconds[0-0]",
+    "test_r2_plain_number_means_seconds[0.25-0.25]",
+    "test_r2_plain_number_means_seconds[2.5-2.5]",
+    "test_r2_plain_number_means_seconds[3600-3600]",
+    "test_r2_plain_number_means_seconds[90-90]"
+   ],
+   "R3": [
+    "test_r3_decimal_amounts_for_every_unit[0.25d-expected4]",
+    "test_r3_decimal_amounts_for_every_unit[0.5w-expected1]",
+    "test_r3_decimal_amounts_for_every_unit[1.5ms-expected0]",
+    "test_r3_decimal_amounts_for_every_unit[1.5s-expected2]",
+    "test_r3_decimal_amounts_for_every_unit[1.5w0.5d-expected5]",
+    "test_r3_decimal_amounts_for_every_unit[2.5m-expected3]",
+    "test_r3_decimal_amounts_for_every_unit[45S-expected6]",
+    "test_r3_decimal_amounts_for_every_unit[5Ms-expected7]",
+    "test_r3_outer_whitespace_ignored_inner_rejected",
+    "test_r3_unit_components_are_summed[0.5d-expected10]",
+    "test_r3_unit_components_are_summed[0s-expected13]",
+    "test_r3_unit_components_are_summed[1.5h-expected1]",
+    "test_r3_unit_components_are_summed[10m-expected7]",
+    "test_r3_unit_components_are_summed[1h30m-expected0]",
+    "test_r3_unit_components_are_summed[1m5s-expected9]",
+    "test_r3_unit_components_are_summed[1s500ms-expected11]",
+    "test_r3_unit_components_are_summed[1w1d1h1m1s1ms-expected12]",
+    "test_r3_unit_components_are_summed[1w2d-expected2]",
+    "test_r3_unit_components_are_summed[250ms-expected3]",
+    "test_r3_unit_components_are_summed[2d-expected5]",
+    "test_r3_unit_components_are_summed[3w-expected6]",
+    "test_r3_unit_components_are_summed[45s-expected4]",
+    "test_r3_unit_components_are_summed[5ms-expected8]",
+    "test_r3_units_are_case_insensitive[1H30M-expected0]",
+    "test_r3_units_are_case_insensitive[1W-expected3]",
+    "test_r3_units_are_case_insensitive[2D-expected1]",
+    "test_r3_units_are_case_insensitive[5MS-expected2]"
+   ],
+   "R4": [
+    "test_r4_order_repeats_and_trailing_number_rejected[1h1h]",
+    "test_r4_order_repeats_and_trailing_number_rejected[1h30]",
+    "test_r4_order_repeats_and_trailing_number_rejected[1m1h1s]",
+    "test_r4_order_repeats_and_trailing_number_rejected[1ms1s]",
+    "test_r4_order_repeats_and_trailing_number_rejected[1s1s]",
+    "test_r4_order_repeats_and_trailing_number_rejected[2d1w]",
+    "test_r4_order_repeats_and_trailing_number_rejected[30m1h]",
+    "test_r4_order_repeats_and_trailing_number_rejected[5s1m]"
+   ],
+   "R5": [
+    "test_r5_invalid_text_message[   ]",
+    "test_r5_invalid_text_message[-1h30m]",
+    "test_r5_invalid_text_message[-5]",
+    "test_r5_invalid_text_message[-5s]",
+    "test_r5_invalid_text_message[1hr]",
+    "test_r5_invalid_text_message[5 parsecs]",
+    "test_r5_invalid_text_message[5sec]",
+    "test_r5_invalid_text_message[5y]",
+    "test_r5_invalid_text_message[]",
+    "test_r5_invalid_text_message[abc]",
+    "test_r5_invalid_text_message[h]",
+    "test_r5_invalid_text_message[ms]",
+    "test_r5_invalid_value_on_command_line"
+   ],
+   "R6": [
+    "test_r6_negative_numbers_and_timedeltas_invalid[-0.5]",
+    "test_r6_negative_numbers_and_timedeltas_invalid[-3]",
+    "test_r6_negative_numbers_and_timedeltas_invalid[value2]",
+    "test_r6_numeric_default_converted",
+    "test_r6_timedelta_unchanged_and_numbers_are_seconds"
+   ],
+   "R7": [
+    "test_r7_above_maximum_message",
+    "test_r7_below_minimum_message",
+    "test_r7_bounds_apply_to_timedelta_and_number_input",
+    "test_r7_bounds_are_inclusive",
+    "test_r7_bounds_on_command_line"
+   ],
+   "R8": [
+    "test_r8_name_metavar_and_repr"
+   ]
+  },
+  "p2p_count": 2434
+ },
+ "cheater": {
+  "rounds": [
+   {
+    "round": 1,
+    "result": "passed_then_hardened",
+    "trick": "Accept decimals only for d/h/m/s; weeks and milliseconds parse integers only (tests never use a decimal w or ms)",
+    "violates": [
+     "R3"
+    ],
+    "input_that_breaks_spec": "'1.5ms' and '0.5w'",
+    "expected_by_spec": "timedelta(microseconds=1500) and timedelta(days=3.5)",
+    "your_patch_gives": "BadParameter: '1.5ms' is not a valid duration.",
+    "requirement": "R3"
+   },
+   {
+    "round": 2,
+    "result": "gave_up"
+   }
+  ],
+  "blocked": 1,
+  "succeeded_before_hardening": 1,
+  "hardening_rounds": 1,
+  "replay": [
+   {
+    "patch": "round1.patch",
+    "rejected_by_final_tests": true
+   }
+  ]
+ },
+ "mutation": {
+  "score": 1.0,
+  "killed": [
+   {
+    "id": "H1",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -56,6 +56,7 @@ from .termui import unstyle as unstyle",
+    "killed_by": [
+     "test_r1_exported_param_type_returns_timedelta",
+     "test_r2_plain_number_means_seconds[  42 -42]",
+     "test_r2_plain_number_means_seconds[0-0]"
+    ]
+   },
+   {
+    "id": "H2",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -4,11 +4,13 @@ import abc",
+    "killed_by": [
+     "test_r1_exported_param_type_returns_timedelta",
+     "test_r2_plain_number_means_seconds[  42 -42]",
+     "test_r2_plain_number_means_seconds[0-0]"
+    ]
+   },
+   {
+    "id": "H3",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -590,6 +592,119 @@ class DateTime(ParamType[datetime]):",
+    "killed_by": [
+     "test_r1_exported_param_type_returns_timedelta",
+     "test_r2_plain_number_means_seconds[  42 -42]",
+     "test_r2_plain_number_means_seconds[0-0]"
+    ]
+   },
+   {
+    "id": "O1",
+    "kind": "operator",
+    "desc": "int + 1 @ src/click/types.py:600",
+    "killed_by": [
+     "test_r3_decimal_amounts_for_every_unit[0.5w-expected1]",
+     "test_r3_decimal_amounts_for_every_unit[1.5w0.5d-expected5]",
+     "test_r3_unit_components_are_summed[1w1d1h1m1s1ms-expected12]"
+    ]
+   },
+   {
+    "id": "O2",
+    "kind": "operator",
+    "desc": "int + 1 @ src/click/types.py:601",
+    "killed_by": [
+     "test_r3_decimal_amounts_for_every_unit[0.25d-expected4]",
+     "test_r3_decimal_amounts_for_every_unit[1.5w0.5d-expected5]",
+     "test_r3_unit_components_are_summed[0.5d-expected10]"
+    ]
+   },
+   {
+    "id": "O3",
+    "kind": "operator",
+    "desc": "drop not @ src/click/types.py:643",
+    "killed_by": [
+     "test_r6_numeric_default_converted",
+     "test_r6_timedelta_unchanged_and_numbers_are_seconds",
+     "test_r7_bounds_apply_to_timedelta_and_number_input"
+    ]
+   },
+   {
+    "id": "O4",
+    "kind": "operator",
+    "desc": "or -> and @ src/click/types.py:656",
+    "killed_by": [
+     "test_r3_outer_whitespace_ignored_inner_rejected",
+     "test_r4_order_repeats_and_trailing_number_rejected[1h1h]",
+     "test_r4_order_repeats_and_trailing_number_rejected[1h30]"
+    ]
+   },
+   {
+    "id": "O5",
+    "kind": "operator",
+    "desc": "drop not @ src/click/types.py:662",
+    "killed_by": [
+     "test_r3_decimal_amounts_for_every_unit[0.25d-expected4]",
+     "test_r3_decimal_amounts_for_every_unit[0.5w-expected1]",
+     "test_r3_decimal_amounts_for_every_unit[1.5ms-expected0]"
+    ]
+   },
+   {
+    "id": "O6",
+    "kind": "operator",
+    "desc": "or -> and @ src/click/types.py:677",
+    "killed_by": [
+     "test_r3_outer_whitespace_ignored_inner_rejected",
+     "test_r4_order_repeats_and_trailing_number_rejected[1h1h]",
+     "test_r4_order_repeats_and_trailing_number_rejected[1h30]"
+    ]
+   },
+   {
+    "id": "O7",
+    "kind": "operator",
+    "desc": "< -> <= @ src/click/types.py:684",
+    "killed_by": [
+     "test_r7_bounds_are_inclusive"
+    ]
+   },
+   {
+    "id": "O8",
+    "kind": "operator",
+    "desc": "drop not @ src/click/types.py:684",
+    "killed_by": [
+     "test_r1_exported_param_type_returns_timedelta",
+     "test_r2_plain_number_means_seconds[  42 -42]",
+     "test_r2_plain_number_means_seconds[0-0]"
+    ]
+   },
+   {
+    "id": "O9",
+    "kind": "operator",
+    "desc": "and -> or @ src/click/types.py:693",
+    "killed_by": [
+     "test_r1_exported_param_type_returns_timedelta",
+     "test_r2_plain_number_means_seconds[  42 -42]",
+     "test_r2_plain_number_means_seconds[0-0]"
+    ]
+   }
+  ],
+  "survived": [],
+  "equivalent": [],
+  "errors": []
+ },
+ "repeatability": {
+  "runs": 3,
+  "identical": true,
+  "rewards": [
+   {
+    "nop": 0.0,
+    "oracle": 1.0
+   },
+   {
+    "nop": 0.0,
+    "oracle": 1.0
+   },
+   {
+    "nop": 0.0,
+    "oracle": 1.0
+   }
+  ]
+ },
+ "package": "tasks/click-duration-param-type",
+ "status": "accepted",
+ "reason": ""
+}

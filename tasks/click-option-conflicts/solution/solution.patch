@@ -1,0 +1,84 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index e4b6b57..d927331 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1364,6 +1364,45 @@ class Command:
+             self.parse_args(ctx, args)
+         return ctx
+ 
++    def _check_conflicts(self, ctx: Context) -> None:
++        """Raise a :exc:`UsageError` if two parameters declared as conflicting
++        (see :attr:`Option.conflicts_with`) were both provided on the command
++        line or through the environment.
++
++        .. versionadded:: 8.6
++        """
++        params = self.get_params(ctx)
++        by_name = {p.name: p for p in params if p.name is not None}
++        provided_sources = (ParameterSource.COMMANDLINE, ParameterSource.ENVIRONMENT)
++
++        def provided(name: str) -> bool:
++            return ctx.get_parameter_source(name) in provided_sources
++
++        for param in params:
++            names = getattr(param, "conflicts_with", ())
++
++            for name in names:
++                other = by_name.get(name)
++
++                if other is None:
++                    raise TypeError(
++                        f"Unknown parameter name {name!r} in 'conflicts_with' of"
++                        f" option {param.get_error_hint(ctx)}."
++                    )
++
++            if not names or param.name is None or not provided(param.name):
++                continue
++
++            for name in names:
++                if provided(name):
++                    raise UsageError(
++                        _("Option {a} cannot be used together with {b}.").format(
++                            a=param.get_error_hint(ctx),
++                            b=by_name[name].get_error_hint(ctx),
++                        ),
++                        ctx=ctx,
++                    )
++
+     def parse_args(self, ctx: Context, args: list[str]) -> list[str]:
+         if not args and self.no_args_is_help and not ctx.resilient_parsing:
+             raise NoArgsIsHelpError(ctx)
+@@ -1374,6 +1413,9 @@ class Command:
+         for param in iter_params_for_processing(param_order, self.get_params(ctx)):
+             _, args = param.handle_parse_result(ctx, opts, args)
+ 
++        if not ctx.resilient_parsing:
++            self._check_conflicts(ctx)
++
+         # We now have all parameters' values into `ctx.params`, but the data may contain
+         # the `UNSET` sentinel.
+         # Convert `UNSET` to `None` to ensure that the user doesn't see `UNSET`.
+@@ -2999,6 +3041,7 @@ class Option(Parameter):
+         show_choices: bool = True,
+         show_envvar: bool = False,
+         deprecated: bool | str = False,
++        conflicts_with: cabc.Sequence[str] | str = (),
+         **attrs: t.Any,
+     ) -> None:
+         super().__init__(
+@@ -3010,6 +3053,15 @@ class Option(Parameter):
+             **attrs,
+         )
+ 
++        #: Names of parameters that may not be provided together with this
++        #: option. Checked by :meth:`Command.parse_args`.
++        #:
++        #: .. versionadded:: 8.6
++        if isinstance(conflicts_with, str):
++            conflicts_with = (conflicts_with,)
++
++        self.conflicts_with: tuple[str, ...] = tuple(conflicts_with)
++
+         # Phase 1: prompt-related attributes. ``_infer_flag_kind`` reads ``self.prompt``
+         # and ``self.prompt_required`` so this must run first.
+         if prompt is True:

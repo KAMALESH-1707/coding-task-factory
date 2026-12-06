@@ -1,0 +1,40 @@
+{
+ "run_id": "refactor-check",
+ "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+ "accepted": 5,
+ "rejected": 0,
+ "gate_rejections": 2,
+ "categories": [
+  "command routing",
+  "cross-parameter validation",
+  "error message UX",
+  "interactive input",
+  "new parameter type"
+ ],
+ "modules": [
+  "src/click/core.py",
+  "src/click/termui.py",
+  "src/click/types.py"
+ ],
+ "max_pairwise_similarity": 0.106,
+ "mean_mutation_score": 0.942,
+ "cheats_succeeded_before_hardening": 5,
+ "cheats_blocked": 9,
+ "plan_revisions": 0,
+ "checkpoint_repairs": 0,
+ "mean_clarity_before": 12.0,
+ "mean_clarity_after": 100.0,
+ "equivalent_mutants_excluded": 4,
+ "harbor_checks": 0,
+ "harbor_pass": 0,
+ "harbor_smoke_checks": 10,
+ "harbor_smoke_pass": 10,
+ "llm": {
+  "calls": 54,
+  "cache_hits": 54,
+  "legacy_hits": 54,
+  "prompt_tokens": 0,
+  "completion_tokens": 0,
+  "cost_usd": 0.0
+ }
+}

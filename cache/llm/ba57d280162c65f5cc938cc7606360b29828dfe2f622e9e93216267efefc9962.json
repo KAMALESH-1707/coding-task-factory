@@ -1,0 +1,9 @@
+{
+ "role": "specwriter",
+ "model": "claude-opus-5-5",
+ "system": "You write the first draft of a feature ticket the way a product owner would:\nshort, realistic, and focused on the user need. Do not write code.",
+ "prompt": "Write a draft ticket (markdown, under 200 words) for this feature:\n\n{\n \"title\": \"Limit invalid answers in click.prompt with max_attempts\",\n \"summary\": \"click.prompt re-asks forever on invalid input, which hangs scripts fed bad stdin. Add max_attempts so prompting aborts after N invalid answers.\",\n \"behaviour_rules\": [\n  \"failed conversions count as attempts\",\n  \"confirmation mismatches count as attempts\",\n  \"empty input without default does not count\",\n  \"after N failures raise Abort\",\n  \"max_attempts < 1 raises ValueError\",\n  \"None keeps current unlimited behaviour\"\n ],\n \"primary_module\": \"src/click/termui.py\"\n}\n\nReturn it in a ```markdown block.",
+ "response": "```markdown\n# Stop re-prompting forever on invalid input\n\n`click.prompt` keeps asking again whenever the input is invalid. When a script pipes the wrong data into a command, it loops until stdin runs out, which is confusing in CI.\n\nAdd a `max_attempts` option to `click.prompt`. After that many invalid answers the prompt should give up and abort. Things like a failed confirmation should probably count too. The default should keep today's behaviour.\n```\n",
+ "usage": {},
+ "recorded_at": "2026-12-03T22:40:31+0530"
+}

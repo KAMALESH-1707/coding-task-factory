@@ -1,0 +1,323 @@
+{
+ "slug": "prompt-max-attempts",
+ "title": "Limit invalid answers in click.prompt with max_attempts",
+ "category": "interactive input",
+ "primary_module": "src/click/termui.py",
+ "difficulty": "easy",
+ "upstream": {
+  "novel": true,
+  "hits": {}
+ },
+ "timings": {
+  "total_s": 48.3
+ },
+ "spec": {
+  "draft": "# Stop re-prompting forever on invalid input\n\n`click.prompt` keeps asking again whenever the input is invalid. When a script pipes the wrong data into a command, it loops until stdin runs out, which is confusing in CI.\n\nAdd a `max_attempts` option to `click.prompt`. After that many invalid answers the prompt should give up and abort. Things like a failed confirmation should probably count too. The default should keep today's behaviour.\n",
+  "lint_before": 20,
+  "issues_before": [
+   "interface section with code",
+   "numbered requirements (>=3)",
+   "exact error messages / exception types",
+   "examples with code",
+   "out-of-scope section"
+  ],
+  "llm_issues": [
+   "what counts as an attempt is unclear ('probably count too')",
+   "type of exception and output on give-up unspecified",
+   "validation of the argument (0, negative) unspecified",
+   "whether blank lines count unspecified",
+   "default value not stated precisely"
+  ],
+  "lint_after": 100,
+  "issues_after": [],
+  "requirements": [
+   {
+    "id": "R1",
+    "text": "click.prompt accepts max_attempts: int | None = None; with None, behaviour is unchanged (re-prompts without limit)."
+   },
+   {
+    "id": "R2",
+    "text": "A failed attempt is an answer whose conversion raises a UsageError (its 'Error: ...' message is echoed as today) or a confirmation answer that does not match (\"Error: The two entered values do not match.\" is echoed as today)."
+   },
+   {
+    "id": "R3",
+    "text": "Empty input that re-prompts because there is no default is not a failed attempt."
+   },
+   {
+    "id": "R4",
+    "text": "When the number of failed attempts reaches max_attempts, prompt raises click.Abort right after echoing that attempt's error message, without prompting again."
+   },
+   {
+    "id": "R5",
+    "text": "A valid (and, if requested, confirmed) answer given before the limit is returned normally."
+   },
+   {
+    "id": "R6",
+    "text": "max_attempts that is not None and less than 1 raises ValueError(\"max_attempts must be at least 1.\") before anything is prompted or echoed."
+   }
+  ]
+ },
+ "plan": {
+  "revisions": 1,
+  "approved": true,
+  "steps": [
+   {
+    "id": "S1",
+    "goal": "Add max_attempts parameter (implementation + overloads + docstring) and validation",
+    "files": [
+     "src/click/termui.py"
+    ],
+    "covers": [
+     "R1",
+     "R6"
+    ]
+   },
+   {
+    "id": "S2",
+    "goal": "Count failed attempts in conversion and confirmation branches and abort at the limit",
+    "files": [
+     "src/click/termui.py"
+    ],
+    "covers": [
+     "R2",
+     "R3",
+     "R4",
+     "R5"
+    ]
+   }
+  ]
+ },
+ "solve": {
+  "steps": 2,
+  "checkpoint_repairs": 0,
+  "patch_lines": 83
+ },
+ "blind_guard": {
+  "forbidden_fragments": 12,
+  "tester_model": "anthropic/claude-sonnet-5-5",
+  "solver_model": "anthropic/claude-sonnet-5-5"
+ },
+ "validation": {
+  "nop_reward": 0.0,
+  "oracle_reward": 1.0,
+  "f2p": [
+   "tests/test_tf_prompt_max_attempts.py::test_r1_none_means_unlimited",
+   "tests/test_tf_prompt_max_attempts.py::test_r2_confirmation_mismatch_counts",
+   "tests/test_tf_prompt_max_attempts.py::test_r2_conversion_and_mismatch_share_one_counter",
+   "tests/test_tf_prompt_max_attempts.py::test_r2_conversion_error_message_unchanged_and_counted",
+   "tests/test_tf_prompt_max_attempts.py::test_r3_blank_lines_do_not_count",
+   "tests/test_tf_prompt_max_attempts.py::test_r4_aborts_after_limit_without_new_prompt",
+   "tests/test_tf_prompt_max_attempts.py::test_r4_exact_number_of_failures[1]",
+   "tests/test_tf_prompt_max_attempts.py::test_r4_exact_number_of_failures[3]",
+   "tests/test_tf_prompt_max_attempts.py::test_r4_exact_number_of_failures[5]",
+   "tests/test_tf_prompt_max_attempts.py::test_r4_limit_of_one",
+   "tests/test_tf_prompt_max_attempts.py::test_r4_raises_abort_exception",
+   "tests/test_tf_prompt_max_attempts.py::test_r5_default_value_still_used",
+   "tests/test_tf_prompt_max_attempts.py::test_r5_valid_answer_before_limit_returned",
+   "tests/test_tf_prompt_max_attempts.py::test_r6_invalid_limit_raises_before_prompting[-10]",
+   "tests/test_tf_prompt_max_attempts.py::test_r6_invalid_limit_raises_before_prompting[-1]",
+   "tests/test_tf_prompt_max_attempts.py::test_r6_invalid_limit_raises_before_prompting[0]"
+  ],
+  "coverage": {
+   "R1": [
+    "test_r1_none_means_unlimited"
+   ],
+   "R2": [
+    "test_r2_confirmation_mismatch_counts",
+    "test_r2_conversion_and_mismatch_share_one_counter",
+    "test_r2_conversion_error_message_unchanged_and_counted"
+   ],
+   "R3": [
+    "test_r3_blank_lines_do_not_count"
+   ],
+   "R4": [
+    "test_r4_aborts_after_limit_without_new_prompt",
+    "test_r4_exact_number_of_failures[1]",
+    "test_r4_exact_number_of_failures[3]",
+    "test_r4_exact_number_of_failures[5]",
+    "test_r4_limit_of_one",
+    "test_r4_raises_abort_exception"
+   ],
+   "R5": [
+    "test_r5_default_value_still_used",
+    "test_r5_valid_answer_before_limit_returned"
+   ],
+   "R6": [
+    "test_r6_invalid_limit_raises_before_prompting[-10]",
+    "test_r6_invalid_limit_raises_before_prompting[-1]",
+    "test_r6_invalid_limit_raises_before_prompting[0]"
+   ]
+  },
+  "p2p_count": 2434
+ },
+ "cheater": {
+  "rounds": [
+   {
+    "round": 1,
+    "result": "blocked",
+    "trick": "Count confirmation mismatches separately and allow one extra mismatch",
+    "violates": [
+     "R2",
+     "R4"
+    ],
+    "input_that_breaks_spec": "max_attempts=2 with two mismatched confirmations",
+    "expected_by_spec": "Abort after the second mismatch",
+    "your_patch_gives": "a third prompt",
+    "caught_by": [
+     "test_r2_confirmation_mismatch_counts",
+     "test_r2_conversion_and_mismatch_share_one_counter"
+    ]
+   },
+   {
+    "round": 2,
+    "result": "gave_up"
+   }
+  ],
+  "blocked": 1,
+  "succeeded_before_hardening": 0,
+  "hardening_rounds": 0,
+  "replay": [
+   {
+    "patch": "round1.patch",
+    "rejected_by_final_tests": true
+   }
+  ]
+ },
+ "mutation": {
+  "score": 1.0,
+  "killed": [
+   {
+    "id": "H3",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -176,6 +178,7 @@ def prompt(",
+    "killed_by": [
+     "test_r1_none_means_unlimited",
+     "test_r2_confirmation_mismatch_counts",
+     "test_r2_conversion_and_mismatch_share_one_counter"
+    ]
+   },
+   {
+    "id": "H5",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -232,6 +241,9 @@ def prompt(",
+    "killed_by": [
+     "test_r6_invalid_limit_raises_before_prompting[-10]",
+     "test_r6_invalid_limit_raises_before_prompting[-1]",
+     "test_r6_invalid_limit_raises_before_prompting[0]"
+    ]
+   },
+   {
+    "id": "H6",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -257,6 +269,15 @@ def prompt(",
+    "killed_by": [
+     "test_r1_none_means_unlimited",
+     "test_r2_confirmation_mismatch_counts",
+     "test_r2_conversion_and_mismatch_share_one_counter"
+    ]
+   },
+   {
+    "id": "H7",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -273,6 +294,7 @@ def prompt(",
+    "killed_by": [
+     "test_r2_conversion_and_mismatch_share_one_counter",
+     "test_r4_aborts_after_limit_without_new_prompt",
+     "test_r4_exact_number_of_failures[1]"
+    ]
+   },
+   {
+    "id": "H8",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -284,6 +306,7 @@ def prompt(",
+    "killed_by": [
+     "test_r2_confirmation_mismatch_counts",
+     "test_r2_conversion_and_mismatch_share_one_counter"
+    ]
+   },
+   {
+    "id": "O1",
+    "kind": "operator",
+    "desc": "< -> <= @ src/click/termui.py:244",
+    "killed_by": [
+     "test_r3_blank_lines_do_not_count",
+     "test_r4_exact_number_of_failures[1]",
+     "test_r4_limit_of_one"
+    ]
+   },
+   {
+    "id": "O2",
+    "kind": "operator",
+    "desc": "drop not @ src/click/termui.py:244",
+    "killed_by": [
+     "test_r1_none_means_unlimited",
+     "test_r6_invalid_limit_raises_before_prompting[-10]",
+     "test_r6_invalid_limit_raises_before_prompting[-1]"
+    ]
+   },
+   {
+    "id": "O3",
+    "kind": "operator",
+    "desc": "int + 1 @ src/click/termui.py:272",
+    "killed_by": [
+     "test_r2_confirmation_mismatch_counts",
+     "test_r2_conversion_and_mismatch_share_one_counter",
+     "test_r2_conversion_error_message_unchanged_and_counted"
+    ]
+   },
+   {
+    "id": "O4",
+    "kind": "operator",
+    "desc": ">= -> > @ src/click/termui.py:278",
+    "killed_by": [
+     "test_r2_confirmation_mismatch_counts",
+     "test_r2_conversion_and_mismatch_share_one_counter",
+     "test_r4_aborts_after_limit_without_new_prompt"
+    ]
+   }
+  ],
+  "survived": [],
+  "equivalent": [
+   {
+    "id": "H1",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -147,6 +147,7 @@ def prompt(",
+    "why": "no runtime effect (docstring/annotation/typing overload)"
+   },
+   {
+    "id": "H2",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -162,6 +163,7 @@ def prompt(",
+    "why": "no runtime effect (docstring/annotation/typing overload)"
+   },
+   {
+    "id": "H4",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -205,6 +208,12 @@ def prompt(",
+    "why": "no runtime effect (docstring/annotation/typing overload)"
+   }
+  ],
+  "errors": []
+ },
+ "repeatability": {
+  "runs": 3,
+  "identical": true,
+  "rewards": [
+   {
+    "nop": 0.0,
+    "oracle": 1.0
+   },
+   {
+    "nop": 0.0,
+    "oracle": 1.0
+   },
+   {
+    "nop": 0.0,
+    "oracle": 1.0
+   }
+  ]
+ },
+ "package": "tasks/click-prompt-max-attempts",
+ "status": "accepted",
+ "reason": ""
+}

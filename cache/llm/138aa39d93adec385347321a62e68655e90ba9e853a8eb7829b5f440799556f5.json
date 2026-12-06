@@ -1,0 +1,9 @@
+{
+ "role": "specwriter",
+ "model": "claude-opus-5-5",
+ "system": "You write the first draft of a feature ticket the way a product owner would:\nshort, realistic, and focused on the user need. Do not write code.",
+ "prompt": "Write a draft ticket (markdown, under 200 words) for this feature:\n\n{\n \"title\": \"Suggest the closest valid value when a Choice is mistyped\",\n \"summary\": \"When a user mistypes a choice (e.g. 'jsno'), opt-in Choice(suggest=True) appends 'Did you mean ...?' with the closest valid choice, matching how Click already suggests option names.\",\n \"behaviour_rules\": [\n  \"opt-in via suggest=True, default False keeps messages unchanged\",\n  \"closest match via difflib with cutoff 0.6\",\n  \"respects case_sensitive\",\n  \"no suggestion when nothing is close\"\n ],\n \"primary_module\": \"src/click/types.py\"\n}\n\nReturn it in a ```markdown block.",
+ "response": "```markdown\n# \"Did you mean\" for choice values\n\nClick already suggests close matches for mistyped option names and subcommands, but not for `Choice` values. Typing `--format jsno` just lists all choices.\n\nAdd an opt-in `suggest` flag to `click.Choice` so the error message also says `Did you mean 'json'?` when there is a close match. It should respect case sensitivity and not suggest anything silly when nothing is close.\n```\n",
+ "usage": {},
+ "recorded_at": "2026-12-03T22:40:31+0530"
+}

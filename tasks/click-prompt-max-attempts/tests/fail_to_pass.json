@@ -1,0 +1,18 @@
+[
+ "tests/test_tf_prompt_max_attempts.py::test_r1_none_means_unlimited",
+ "tests/test_tf_prompt_max_attempts.py::test_r2_confirmation_mismatch_counts",
+ "tests/test_tf_prompt_max_attempts.py::test_r2_conversion_and_mismatch_share_one_counter",
+ "tests/test_tf_prompt_max_attempts.py::test_r2_conversion_error_message_unchanged_and_counted",
+ "tests/test_tf_prompt_max_attempts.py::test_r3_blank_lines_do_not_count",
+ "tests/test_tf_prompt_max_attempts.py::test_r4_aborts_after_limit_without_new_prompt",
+ "tests/test_tf_prompt_max_attempts.py::test_r4_exact_number_of_failures[1]",
+ "tests/test_tf_prompt_max_attempts.py::test_r4_exact_number_of_failures[3]",
+ "tests/test_tf_prompt_max_attempts.py::test_r4_exact_number_of_failures[5]",
+ "tests/test_tf_prompt_max_attempts.py::test_r4_limit_of_one",
+ "tests/test_tf_prompt_max_attempts.py::test_r4_raises_abort_exception",
+ "tests/test_tf_prompt_max_attempts.py::test_r5_default_value_still_used",
+ "tests/test_tf_prompt_max_attempts.py::test_r5_valid_answer_before_limit_returned",
+ "tests/test_tf_prompt_max_attempts.py::test_r6_invalid_limit_raises_before_prompting[-10]",
+ "tests/test_tf_prompt_max_attempts.py::test_r6_invalid_limit_raises_before_prompting[-1]",
+ "tests/test_tf_prompt_max_attempts.py::test_r6_invalid_limit_raises_before_prompting[0]"
+]

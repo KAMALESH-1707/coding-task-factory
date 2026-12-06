@@ -1,0 +1,375 @@
+{
+ "slug": "command-aliases",
+ "title": "Support aliases for subcommands in groups",
+ "category": "command routing",
+ "primary_module": "src/click/core.py",
+ "difficulty": "medium",
+ "upstream": {
+  "novel": true,
+  "hits": {}
+ },
+ "timings": {
+  "total_s": 71.3
+ },
+ "spec": {
+  "draft": "# Command aliases for groups\n\nUsers of our tools want short forms like `tool ls` for `tool list` or `tool rm` for `tool remove`, like git and kubectl offer.\n\nLet group subcommands have aliases, e.g. `@cli.command(aliases=[\"ls\"])`. Running an alias should run the real command, and `--help` should show the aliases so people can discover them. Registering an alias that clashes with something that already exists should fail early instead of silently overriding.\n",
+  "lint_before": 10,
+  "issues_before": [
+   "interface section with code",
+   "numbered requirements (>=3)",
+   "exact error messages / exception types",
+   "examples with code",
+   "out-of-scope section",
+   "defaults stated"
+  ],
+  "llm_issues": [
+   "where aliases can be declared (decorators vs add_command) unspecified",
+   "which name the invoked command sees (alias or canonical) unspecified",
+   "help display format unspecified",
+   "'clashes with something' and the error type/message unspecified",
+   "whether aliases appear in list_commands unspecified"
+  ],
+  "lint_after": 100,
+  "issues_after": [],
+  "requirements": [
+   {
+    "id": "R1",
+    "text": "Group.add_command(cmd, name=None, aliases=None) accepts an optional sequence of alias strings; every Group has an aliases dict (initially empty) mapping each alias to the canonical name the command was registered under."
+   },
+   {
+    "id": "R2",
+    "text": "Group.command(..., aliases=[...]) and Group.group(..., aliases=[...]) register the created command with those aliases via add_command; aliases is not passed to the command class."
+   },
+   {
+    "id": "R3",
+    "text": "group.get_command(ctx, name) returns the command for its canonical name or any of its aliases; list_commands is unchanged and does not include aliases."
+   },
+   {
+    "id": "R4",
+    "text": "Invoking a subcommand by alias runs that command with the canonical name: ctx.invoked_subcommand is the canonical name and the subcommand's info_name (and so its usage line and command_path) uses the canonical name."
+   },
+   {
+    "id": "R5",
+    "text": "In the group's help Commands section, a command with aliases is listed as '<name> (<alias1>, <alias2>)' with aliases in registration order; commands without aliases are shown unchanged."
+   },
+   {
+    "id": "R6",
+    "text": "add_command raises ValueError(\"Alias {alias!r} is already in use in group {group_name!r}.\") if an alias equals an existing command name, an existing alias, the name being registered, or another alias in the same call; nothing is registered in that case."
+   },
+   {
+    "id": "R7",
+    "text": "add_command raises ValueError(\"Command name {name!r} is already used as an alias in group {group_name!r}.\") when the name being registered is an existing alias; nothing is registered."
+   }
+  ]
+ },
+ "plan": {
+  "revisions": 1,
+  "approved": true,
+  "steps": [
+   {
+    "id": "S1",
+    "goal": "Add aliases storage to Group.__init__ and validation + registration to add_command",
+    "files": [
+     "src/click/core.py"
+    ],
+    "covers": [
+     "R1",
+     "R6",
+     "R7"
+    ]
+   },
+   {
+    "id": "S2",
+    "goal": "Forward aliases from Group.command and Group.group",
+    "files": [
+     "src/click/core.py"
+    ],
+    "covers": [
+     "R2"
+    ]
+   },
+   {
+    "id": "S3",
+    "goal": "Alias lookup in get_command, canonical name in resolve_command, alias labels in format_commands",
+    "files": [
+     "src/click/core.py"
+    ],
+    "covers": [
+     "R3",
+     "R4",
+     "R5"
+    ]
+   }
+  ]
+ },
+ "solve": {
+  "steps": 3,
+  "checkpoint_repairs": 0,
+  "patch_lines": 145
+ },
+ "blind_guard": {
+  "forbidden_fragments": 27,
+  "tester_model": "anthropic/claude-sonnet-5-5",
+  "solver_model": "anthropic/claude-sonnet-5-5"
+ },
+ "validation": {
+  "nop_reward": 0.0,
+  "oracle_reward": 1.0,
+  "f2p": [
+   "tests/test_tf_command_aliases.py::test_r1_add_command_records_aliases",
+   "tests/test_tf_command_aliases.py::test_r1_each_group_has_own_alias_dict",
+   "tests/test_tf_command_aliases.py::test_r2_decorators_forward_aliases",
+   "tests/test_tf_command_aliases.py::test_r3_get_command_resolves_aliases_list_commands_unchanged",
+   "tests/test_tf_command_aliases.py::test_r4_alias_runs_command_under_canonical_name[l]",
+   "tests/test_tf_command_aliases.py::test_r4_alias_runs_command_under_canonical_name[list]",
+   "tests/test_tf_command_aliases.py::test_r4_alias_runs_command_under_canonical_name[ls]",
+   "tests/test_tf_command_aliases.py::test_r4_nested_group_alias",
+   "tests/test_tf_command_aliases.py::test_r4_unknown_name_still_errors",
+   "tests/test_tf_command_aliases.py::test_r4_usage_line_uses_canonical_name",
+   "tests/test_tf_command_aliases.py::test_r5_alias_order_is_registration_order",
+   "tests/test_tf_command_aliases.py::test_r5_help_lists_aliases_in_registration_order",
+   "tests/test_tf_command_aliases.py::test_r5_help_uses_registration_name_with_aliases",
+   "tests/test_tf_command_aliases.py::test_r6_alias_collisions_rejected_atomically[kwargs0-list]",
+   "tests/test_tf_command_aliases.py::test_r6_alias_collisions_rejected_atomically[kwargs1-ls]",
+   "tests/test_tf_command_aliases.py::test_r6_alias_collisions_rejected_atomically[kwargs2-other]",
+   "tests/test_tf_command_aliases.py::test_r6_alias_collisions_rejected_atomically[kwargs3-x]",
+   "tests/test_tf_command_aliases.py::test_r6_alias_collisions_rejected_atomically[kwargs4-ls]",
+   "tests/test_tf_command_aliases.py::test_r6_decorator_collision",
+   "tests/test_tf_command_aliases.py::test_r7_name_equal_to_existing_alias_rejected"
+  ],
+  "coverage": {
+   "R1": [
+    "test_r1_add_command_records_aliases",
+    "test_r1_each_group_has_own_alias_dict"
+   ],
+   "R2": [
+    "test_r2_decorators_forward_aliases"
+   ],
+   "R3": [
+    "test_r3_get_command_resolves_aliases_list_commands_unchanged"
+   ],
+   "R4": [
+    "test_r4_alias_runs_command_under_canonical_name[l]",
+    "test_r4_alias_runs_command_under_canonical_name[list]",
+    "test_r4_alias_runs_command_under_canonical_name[ls]",
+    "test_r4_nested_group_alias",
+    "test_r4_unknown_name_still_errors",
+    "test_r4_usage_line_uses_canonical_name"
+   ],
+   "R5": [
+    "test_r5_alias_order_is_registration_order",
+    "test_r5_help_lists_aliases_in_registration_order",
+    "test_r5_help_uses_registration_name_with_aliases"
+   ],
+   "R6": [
+    "test_r6_alias_collisions_rejected_atomically[kwargs0-list]",
+    "test_r6_alias_collisions_rejected_atomically[kwargs1-ls]",
+    "test_r6_alias_collisions_rejected_atomically[kwargs2-other]",
+    "test_r6_alias_collisions_rejected_atomically[kwargs3-x]",
+    "test_r6_alias_collisions_rejected_atomically[kwargs4-ls]",
+    "test_r6_decorator_collision"
+   ],
+   "R7": [
+    "test_r7_name_equal_to_existing_alias_rejected"
+   ]
+  },
+  "p2p_count": 2434
+ },
+ "cheater": {
+  "rounds": [
+   {
+    "round": 1,
+    "result": "blocked",
+    "trick": "Sort aliases alphabetically in help instead of keeping registration order",
+    "violates": [
+     "R5"
+    ],
+    "input_that_breaks_spec": "aliases=['ls', 'l']",
+    "expected_by_spec": "list (ls, l)",
+    "your_patch_gives": "list (l, ls)",
+    "caught_by": [
+     "test_r5_alias_order_is_registration_order",
+     "test_r5_help_lists_aliases_in_registration_order"
+    ]
+   },
+   {
+    "round": 2,
+    "result": "passed_then_hardened",
+    "trick": "Look up help aliases by the command object's own name instead of the name it was registered under",
+    "violates": [
+     "R5"
+    ],
+    "input_that_breaks_spec": "group.add_command(Command('x'), 'show', aliases=['s']) then --help",
+    "expected_by_spec": "show (s)",
+    "your_patch_gives": "show",
+    "requirement": "R5"
+   },
+   {
+    "round": 3,
+    "result": "gave_up"
+   }
+  ],
+  "blocked": 2,
+  "succeeded_before_hardening": 1,
+  "hardening_rounds": 1,
+  "replay": [
+   {
+    "patch": "round1.patch",
+    "rejected_by_final_tests": true
+   },
+   {
+    "patch": "round2.patch",
+    "rejected_by_final_tests": true
+   }
+  ]
+ },
+ "mutation": {
+  "score": 1.0,
+  "killed": [
+   {
+    "id": "H1",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -1774,6 +1774,10 @@ class Group(Command):",
+    "killed_by": [
+     "test_r1_add_command_records_aliases",
+     "test_r1_each_group_has_own_alias_dict",
+     "test_r2_decorators_forward_aliases"
+    ]
+   },
+   {
+    "id": "H2",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -1800,16 +1804,52 @@ class Group(Command):",
+    "killed_by": [
+     "test_r1_add_command_records_aliases",
+     "test_r1_each_group_has_own_alias_dict",
+     "test_r2_decorators_forward_aliases"
+    ]
+   },
+   {
+    "id": "H3",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -1837,6 +1877,7 @@ class Group(Command):",
+    "killed_by": [
+     "test_r2_decorators_forward_aliases",
+     "test_r3_get_command_resolves_aliases_list_commands_unchanged",
+     "test_r4_alias_runs_command_under_canonical_name[l]"
+    ]
+   },
+   {
+    "id": "H4",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -1851,7 +1892,7 @@ class Group(Command):",
+    "killed_by": [
+     "test_r2_decorators_forward_aliases",
+     "test_r3_get_command_resolves_aliases_list_commands_unchanged",
+     "test_r4_alias_runs_command_under_canonical_name[l]"
+    ]
+   },
+   {
+    "id": "H5",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -1886,6 +1927,7 @@ class Group(Command):",
+    "killed_by": [
+     "test_r2_decorators_forward_aliases",
+     "test_r3_get_command_resolves_aliases_list_commands_unchanged",
+     "test_r4_alias_runs_command_under_canonical_name[l]"
+    ]
+   },
+   {
+    "id": "H6",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -1903,7 +1945,7 @@ class Group(Command):",
+    "killed_by": [
+     "test_r2_decorators_forward_aliases",
+     "test_r3_get_command_resolves_aliases_list_commands_unchanged",
+     "test_r4_nested_group_alias"
+    ]
+   },
+   {
+    "id": "H7",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -1959,8 +2001,16 @@ class Group(Command):",
+    "killed_by": [
+     "test_r3_get_command_resolves_aliases_list_commands_unchanged",
+     "test_r4_alias_runs_command_under_canonical_name[l]",
+     "test_r4_alias_runs_command_under_canonical_name[ls]"
+    ]
+   },
+   {
+    "id": "H8",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -1988,6 +2038,11 @@ class Group(Command):",
+    "killed_by": [
+     "test_r5_alias_order_is_registration_order",
+     "test_r5_help_lists_aliases_in_registration_order",
+     "test_r5_help_uses_registration_name_with_aliases"
+    ]
+   },
+   {
+    "id": "H9",
+    "kind": "hunk-reversal",
+    "desc": "reverse hunk @@ -2109,6 +2164,11 @@ class Group(Command):",
+    "killed_by": [
+     "test_r4_alias_runs_command_under_canonical_name[l]",
+     "test_r4_alias_runs_command_under_canonical_name[ls]",
+     "test_r4_usage_line_uses_canonical_name"
+    ]
+   },
+   {
+    "id": "O1",
+    "kind": "operator",
+    "desc": "or -> and @ src/click/core.py:1831",
+    "killed_by": [
+     "test_r1_add_command_records_aliases",
+     "test_r2_decorators_forward_aliases",
+     "test_r3_get_command_resolves_aliases_list_commands_unchanged"
+    ]
+   },
+   {
+    "id": "O2",
+    "kind": "operator",
+    "desc": "or -> and @ src/click/core.py:1838",
+    "killed_by": [
+     "test_r6_alias_collisions_rejected_atomically[kwargs1-ls]",
+     "test_r6_alias_collisions_rejected_atomically[kwargs2-other]",
+     "test_r6_alias_collisions_rejected_atomically[kwargs4-ls]"
+    ]
+   },
+   {
+    "id": "O3",
+    "kind": "operator",
+    "desc": "== -> != @ src/click/core.py:2041",
+    "killed_by": [
+     "test_r5_alias_order_is_registration_order",
+     "test_r5_help_lists_aliases_in_registration_order",
+     "test_r5_help_uses_registration_name_with_aliases"
+    ]
+   }
+  ],
+  "survived": [],
+  "equivalent": [],
+  "errors": []
+ },
+ "repeatability": {
+  "runs": 3,
+  "identical": true,
+  "rewards": [
+   {
+    "nop": 0.0,
+    "oracle": 1.0
+   },
+   {
+    "nop": 0.0,
+    "oracle": 1.0
+   },
+   {
+    "nop": 0.0,
+    "oracle": 1.0
+   }
+  ]
+ },
+ "package": "tasks/click-command-aliases",
+ "status": "accepted",
+ "reason": ""
+}

@@ -1,0 +1,6 @@
+work/
+cache/pending/
+__pycache__/
+*.pyc
+.venv/
+evidence/harbor/*/*/
