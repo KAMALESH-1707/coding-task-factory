@@ -284,3 +284,19 @@ solutions and tests were not changed):
   bundled as wheels in `environment/wheels` and installed with `--no-index`,
   so the image builds offline and reproducibly (PyPI timed out inside Docker
   in our environment).
+
+## 13. Official Harbor validation (Docker, 8 Dec 2026)
+
+`python -m taskfactory harbor` on GitHub Codespaces with Docker and Harbor 0.25:
+**10/10 checks as expected** (5 tasks x nop = 0.0, oracle = 1.0), results in
+`evidence/harbor/<run>/results.json` (`LATEST` points to it). This supersedes
+the local-image limitation in section 11.
+
+Two environment fixes were needed (pipeline outputs such as instructions,
+solutions and tests were not changed):
+* `less` added to the image: Click's `echo_via_pager` regression tests are
+  skipped without it, and a skipped pass_to_pass test counts as not passing.
+* Python build/test dependencies (pytest 9.2.0 and its deps, flit_core) are
+  bundled as wheels in `environment/wheels` and installed with `--no-index`,
+  so the image builds offline and reproducibly (PyPI timed out inside Docker
+  in our environment).
