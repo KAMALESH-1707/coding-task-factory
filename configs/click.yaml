@@ -20,7 +20,7 @@ python:
 docker:
   base_image: "python:3.13-slim"
   workdir: /app
-  install: 'pip install --no-cache-dir -e . "pytest==9.2.0"'
+  install: 'pip install --no-cache-dir --retries 10 --timeout 120 -e . "pytest==9.2.0"'
 
 factory:
   tasks: 5                        # accepted tasks to produce

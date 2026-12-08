@@ -1,0 +1,122 @@
+[
+ {
+  "task": "click-choice-suggestions",
+  "agent": "nop",
+  "reward": 0.0,
+  "expected": 0.0,
+  "pass": true,
+  "exit_code": 0,
+  "seconds": 57.4,
+  "command": "harbor run -p /workspaces/coding-task-factory/tasks/click-choice-suggestions -a nop -k 1 -o /workspaces/coding-task-factory/evidence/harbor/harbor-20261208-095916/rep1/click-choice-suggestions/nop --no-delete -y",
+  "result_file": "/workspaces/coding-task-factory/evidence/harbor/harbor-20261208-095916/rep1/click-choice-suggestions/nop/2026-12-08__09-59-17/click-choice-suggestions__idWmBb7/result.json",
+  "repeat": 1
+ },
+ {
+  "task": "click-choice-suggestions",
+  "agent": "oracle",
+  "reward": 1.0,
+  "expected": 1.0,
+  "pass": true,
+  "exit_code": 0,
+  "seconds": 30.3,
+  "command": "harbor run -p /workspaces/coding-task-factory/tasks/click-choice-suggestions -a oracle -k 1 -o /workspaces/coding-task-factory/evidence/harbor/harbor-20261208-095916/rep1/click-choice-suggestions/oracle --no-delete -y",
+  "result_file": "/workspaces/coding-task-factory/evidence/harbor/harbor-20261208-095916/rep1/click-choice-suggestions/oracle/2026-12-08__10-00-15/click-choice-suggestions__wTwcRRU/result.json",
+  "repeat": 1
+ },
+ {
+  "task": "click-command-aliases",
+  "agent": "nop",
+  "reward": 0.0,
+  "expected": 0.0,
+  "pass": true,
+  "exit_code": 0,
+  "seconds": 29.8,
+  "command": "harbor run -p /workspaces/coding-task-factory/tasks/click-command-aliases -a nop -k 1 -o /workspaces/coding-task-factory/evidence/harbor/harbor-20261208-095916/rep1/click-command-aliases/nop --no-delete -y",
+  "result_file": "/workspaces/coding-task-factory/evidence/harbor/harbor-20261208-095916/rep1/click-command-aliases/nop/2026-12-08__10-00-44/click-command-aliases__wKDSuUj/result.json",
+  "repeat": 1
+ },
+ {
+  "task": "click-command-aliases",
+  "agent": "oracle",
+  "reward": 1.0,
+  "expected": 1.0,
+  "pass": true,
+  "exit_code": 0,
+  "seconds": 29.7,
+  "command": "harbor run -p /workspaces/coding-task-factory/tasks/click-command-aliases -a oracle -k 1 -o /workspaces/coding-task-factory/evidence/harbor/harbor-20261208-095916/rep1/click-command-aliases/oracle --no-delete -y",
+  "result_file": "/workspaces/coding-task-factory/evidence/harbor/harbor-20261208-095916/rep1/click-command-aliases/oracle/2026-12-08__10-01-14/click-command-aliases__DbhTy8X/result.json",
+  "repeat": 1
+ },
+ {
+  "task": "click-duration-param-type",
+  "agent": "nop",
+  "reward": 0.0,
+  "expected": 0.0,
+  "pass": true,
+  "exit_code": 0,
+  "seconds": 29.9,
+  "command": "harbor run -p /workspaces/coding-task-factory/tasks/click-duration-param-type -a nop -k 1 -o /workspaces/coding-task-factory/evidence/harbor/harbor-20261208-095916/rep1/click-duration-param-type/nop --no-delete -y",
+  "result_file": "/workspaces/coding-task-factory/evidence/harbor/harbor-20261208-095916/rep1/click-duration-param-type/nop/2026-12-08__10-01-44/click-duration-param-type__fMGuAnC/result.json",
+  "repeat": 1
+ },
+ {
+  "task": "click-duration-param-type",
+  "agent": "oracle",
+  "reward": 1.0,
+  "expected": 1.0,
+  "pass": true,
+  "exit_code": 0,
+  "seconds": 29.4,
+  "command": "harbor run -p /workspaces/coding-task-factory/tasks/click-duration-param-type -a oracle -k 1 -o /workspaces/coding-task-factory/evidence/harbor/harbor-20261208-095916/rep1/click-duration-param-type/oracle --no-delete -y",
+  "result_file": "/workspaces/coding-task-factory/evidence/harbor/harbor-20261208-095916/rep1/click-duration-param-type/oracle/2026-12-08__10-02-14/click-duration-param-type__DhwiHDC/result.json",
+  "repeat": 1
+ },
+ {
+  "task": "click-option-conflicts",
+  "agent": "nop",
+  "reward": 0.0,
+  "expected": 0.0,
+  "pass": true,
+  "exit_code": 0,
+  "seconds": 30.3,
+  "command": "harbor run -p /workspaces/coding-task-factory/tasks/click-option-conflicts -a nop -k 1 -o /workspaces/coding-task-factory/evidence/harbor/harbor-20261208-095916/rep1/click-option-conflicts/nop --no-delete -y",
+  "result_file": "/workspaces/coding-task-factory/evidence/harbor/harbor-20261208-095916/rep1/click-option-conflicts/nop/2026-12-08__10-02-43/click-option-conflicts__RHoMded/result.json",
+  "repeat": 1
+ },
+ {
+  "task": "click-option-conflicts",
+  "agent": "oracle",
+  "reward": 1.0,
+  "expected": 1.0,
+  "pass": true,
+  "exit_code": 0,
+  "seconds": 30.0,
+  "command": "harbor run -p /workspaces/coding-task-factory/tasks/click-option-conflicts -a oracle -k 1 -o /workspaces/coding-task-factory/evidence/harbor/harbor-20261208-095916/rep1/click-option-conflicts/oracle --no-delete -y",
+  "result_file": "/workspaces/coding-task-factory/evidence/harbor/harbor-20261208-095916/rep1/click-option-conflicts/oracle/2026-12-08__10-03-13/click-option-conflicts__5nbFasU/result.json",
+  "repeat": 1
+ },
+ {
+  "task": "click-prompt-max-attempts",
+  "agent": "nop",
+  "reward": 0.0,
+  "expected": 0.0,
+  "pass": true,
+  "exit_code": 0,
+  "seconds": 29.4,
+  "command": "harbor run -p /workspaces/coding-task-factory/tasks/click-prompt-max-attempts -a nop -k 1 -o /workspaces/coding-task-factory/evidence/harbor/harbor-20261208-095916/rep1/click-prompt-max-attempts/nop --no-delete -y",
+  "result_file": "/workspaces/coding-task-factory/evidence/harbor/harbor-20261208-095916/rep1/click-prompt-max-attempts/nop/2026-12-08__10-03-43/click-prompt-max-attempts__TqV4Buo/result.json",
+  "repeat": 1
+ },
+ {
+  "task": "click-prompt-max-attempts",
+  "agent": "oracle",
+  "reward": 1.0,
+  "expected": 1.0,
+  "pass": true,
+  "exit_code": 0,
+  "seconds": 29.8,
+  "command": "harbor run -p /workspaces/coding-task-factory/tasks/click-prompt-max-attempts -a oracle -k 1 -o /workspaces/coding-task-factory/evidence/harbor/harbor-20261208-095916/rep1/click-prompt-max-attempts/oracle --no-delete -y",
+  "result_file": "/workspaces/coding-task-factory/evidence/harbor/harbor-20261208-095916/rep1/click-prompt-max-attempts/oracle/2026-12-08__10-04-13/click-prompt-max-attempts__nWDnWiR/result.json",
+  "repeat": 1
+ }
+]

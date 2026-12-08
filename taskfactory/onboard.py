@@ -179,7 +179,7 @@ def build_config(url: str, ref: str, commit: str, default_branch: str, info: dic
     if info["adapter"] == "python":
         cfg["python"] = {"pythonpath": info["pythonpath"], "pytest_version": "9.2.0"}
         cfg["docker"].update(base_image="python:3.13-slim",
-                             install='pip install --no-cache-dir -e . "pytest==9.2.0"')
+                             install='pip install --no-cache-dir --retries 10 --timeout 120 -e . "pytest==9.2.0"')
     else:
         cfg["commands"] = {k: v for k, v in (("install", info.get("install_cmd")),
                                              ("test", info.get("test_cmd")),

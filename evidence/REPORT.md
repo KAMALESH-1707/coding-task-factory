@@ -18,7 +18,7 @@
 | Mean mutation score | 94% |
 | Cheats that passed before hardening | 5 |
 | Cheats blocked by final tests | 9 |
-| Harbor checks as expected (official images) | 0/0 |
+| Harbor checks as expected (official images) | 10/10 |
 | Harbor checks as expected (local smoke image) | 10/10 |
 
 ## Validation matrix (local runner, identical grading to Harbor verifier)
@@ -31,9 +31,20 @@
 | option-conflicts | cross-parameter validation | 6 | 17 | 2434 | 0.0 | 1.0 | 88% | 3 | 3x identical |
 | prompt-max-attempts | interactive input | 6 | 16 | 2434 | 0.0 | 1.0 | 100% | 1 | 3x identical |
 
-## Harbor runs (official images)
+## Harbor runs (`harbor-20261208-112452`)
 
-Not run yet in this environment: `python -m taskfactory harbor` (needs Docker Hub access).
+| Task | Agent | Reward | Expected | OK |
+|---|---|---|---|---|
+| click-choice-suggestions | nop | 0.0 | 0.0 | ✅ |
+| click-choice-suggestions | oracle | 1.0 | 1.0 | ✅ |
+| click-command-aliases | nop | 0.0 | 0.0 | ✅ |
+| click-command-aliases | oracle | 1.0 | 1.0 | ✅ |
+| click-duration-param-type | nop | 0.0 | 0.0 | ✅ |
+| click-duration-param-type | oracle | 1.0 | 1.0 | ✅ |
+| click-option-conflicts | nop | 0.0 | 0.0 | ✅ |
+| click-option-conflicts | oracle | 1.0 | 1.0 | ✅ |
+| click-prompt-max-attempts | nop | 0.0 | 0.0 | ✅ |
+| click-prompt-max-attempts | oracle | 1.0 | 1.0 | ✅ |
 
 ## Harbor smoke test (real `harbor run`, local base image)
 

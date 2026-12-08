@@ -25,8 +25,8 @@
  "mean_clarity_before": 12.0,
  "mean_clarity_after": 100.0,
  "equivalent_mutants_excluded": 4,
- "harbor_checks": 0,
- "harbor_pass": 0,
+ "harbor_checks": 10,
+ "harbor_pass": 10,
  "harbor_smoke_checks": 10,
  "harbor_smoke_pass": 10,
  "llm": {
